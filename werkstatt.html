@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Tides of Kanoria · Werftwerkstatt</title>
 <style>
+/* Katalog und Werkstatt teilen das gleiche maritime Layout. */
+.gear-mode{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem}
+.gear-mode button{font-weight:730}
+.gear-tabs{margin-top:.65rem!important}
+.gear-tabs button[aria-pressed=true]{background:#25505a!important;color:#fff4db!important;border-color:var(--brass)!important}
+.gear-filters{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:.6rem;align-items:end}
+.gear-filters .field{margin:.5rem 0}.gear-filters input,.gear-filters select{width:100%}
+.gear-legend{border:1px solid var(--edge);border-radius:.5rem;padding:.45rem .65rem;margin:.5rem 0;font-size:.87rem}
+.gear-legend summary{cursor:pointer;color:var(--brass);min-height:44px;display:list-item;padding:.6rem 0}.gear-legend dl{display:grid;gap:.45rem;margin:.25rem 0 .45rem}
+.gear-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.6rem;align-items:start}
+.gear-entry{display:grid;gap:.4rem;min-width:0;background:#0e2228;border:1px solid var(--edge);border-radius:.7rem;padding:.8rem;overflow-wrap:anywhere;box-shadow:0 6px 12px #020e1355;color:var(--ink)}
+.gear-entry h3{margin:0;color:#ffe9bf;font-size:1.3rem}.gear-entry p{margin:0}
+.gear-entry .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5rem),1fr));margin:.1rem 0}
+.gear-entry .metrics dd{font-size:.92rem}.gear-entry .metrics dt{font-size:.7rem;line-height:1.15}.gear-entry .metrics [title]{text-decoration:underline dotted;text-underline-offset:.18em}
+.gear-entry .gear-eyebrow{display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap;color:var(--muted);font-size:.76rem}
+.gear-badge{border:1px solid var(--edge);border-radius:1em;padding:.1em .58em;color:#d9ebe7}
+.gear-badge.optional{color:#f5d399;border-color:#a7804d}
+.gear-entry .gear-copybox textarea{width:100%}#builderIntro{margin-bottom:.75rem}
+@media(max-width:670px){.gear-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .55rem}.gear-filters .field:first-child{grid-column:1/-1}}
+@media print{.gear-mode,.gear-filters,.gear-legend,.gear-copybox,.gear-entry .actions{display:none!important}.gear-entry{background:white;color:black;box-shadow:none;break-inside:avoid}.gear-entry h3,.gear-entry .gear-eyebrow,.gear-badge,.gear-badge.optional{color:black}.gear-grid{display:block}}
+
 :root{color-scheme:dark;--shell:#142a30;--brass:#f2c177;--ink:#f4e9d8;--edge:#668183;--muted:#c0d0cf}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#29454a,#0a1a20 62%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;min-height:100vh}
 main{width:min(calc(100% - 1.5rem),62rem);margin:clamp(.65rem,4vw,2.5rem) auto;background:var(--shell);border:1px solid var(--edge);padding:clamp(.8rem,4vw,2.2rem);border-radius:1rem;box-shadow:0 12px 30px #0008}
@@ -17,8 +38,21 @@ dt{color:var(--brass);font-weight:700}dd{margin:0}.limits{font-size:.89rem}.limi
 @media(max-width:680px){.workspace{grid-template-columns:1fr}}
 @media print{body,main,.card{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer,.muted,.card h2,.note{color:black}nav,#setup,.actions,#status,footer{display:none}.workspace{display:block}.card{margin-top:1rem}}
 </style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
-<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria <small>Waffen-, Rüstungs- und Gegenstandswerkstatt</small></h1><p class="lead">Entwirf eine Bauvorlage. Preis und Regelwerte aktualisieren sich bei jeder Auswahl.</p></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html">Charakter</a><a href="werkstatt.html" aria-current="page">Werkstatt</a></div>
-<nav aria-label="Werkstatt auswählen"><button type="button" data-kind="weapon" aria-pressed="true">Waffen</button><button type="button" data-kind="armour" aria-pressed="false">Rüstung</button><button type="button" data-kind="item" aria-pressed="false">Gegenstände</button></nav>
+<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria <small>Ausrüstungskatalog &amp; Werkstatt</small></h1><p class="lead">Finde fertige Ausrüstung mit ihren Spielwerten oder entwirf eine eigene Bauvorlage.</p></header>
+<div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html">Charakter</a><a href="werkstatt.html" aria-current="page">Ausrüstung</a></div>
+<div class="gear-mode" aria-label="Ansicht"><button type="button" data-mode="catalog" aria-pressed="true" aria-controls="catalog">Fertige Ausrüstung</button><button type="button" data-mode="build" aria-pressed="false" aria-controls="builder">Selbst bauen</button></div>
+<nav class="gear-tabs" aria-label="Ausrüstungskategorie">
+<button type="button" data-category="weapon" aria-pressed="true">Waffen</button><button type="button" data-category="armour" aria-pressed="false">Rüstung &amp; Schilde</button><button type="button" data-category="clothing" aria-pressed="false">Kleidung</button><button type="button" data-category="item" aria-pressed="false">Gegenstände</button></nav>
+<section id="catalog" aria-labelledby="catalogTitle"><h2 id="catalogTitle">Waffen</h2><p class="note">Wähle einen Gegenstand und kopiere seine Werte direkt in deinen Bogen. Alle Preise stehen in KR.</p>
+<div class="gear-filters">
+<div class="field"><label for="gearSearch">Ausrüstung suchen</label><input id="gearSearch" type="search" autocomplete="off" placeholder="Name, Familie oder Effekt"></div>
+<div class="field"><label for="gearFamily">Familie</label><select id="gearFamily"><option value="">Alle Familien</option></select></div>
+<div class="field"><label for="gearSource">Quelle</label><select id="gearSource"><option value="">Alle Quellen</option><option value="core">Grundregelwerk</option><option value="optional">Optionale Entwürfe</option></select></div>
+</div>
+<details class="gear-legend"><summary>Was bedeuten die Werte?</summary><dl><div><dt>Schaden</dt><dd>Rohschaden vor Rüstung und anderen Abzügen. Ein W bezeichnet einen Würfel; 1W6 bedeutet einen sechsseitigen Würfel.</dd></div><div><dt>Rüstungswert</dt><dd>Grundwert zum Blocken von körperlichem Schaden in geschützten Trefferzonen. Nicht dasselbe wie Abwehr.</dd></div><div><dt>Abwehr</dt><dd>So verändert der Gegenstand den Zielwert für Angriffe gegen dich. Ein Minus erleichtert es, dich zu treffen.</dd></div><div><dt>Plätze, Hände und Haltbarkeit</dt><dd>Plätze messen deine Last, Hände beschreiben die Benutzung und Haltbarkeit gibt den Anfangswert vor Verschleiß an.</dd></div></dl></details>
+<p id="gearCount" class="note" role="status" aria-live="polite"></p><div id="gearCards" class="gear-grid"></div>
+</section>
+<section id="builder" hidden aria-labelledby="builderTitle"><h2 id="builderTitle">Selbst bauen</h2><p class="note" id="builderIntro">Wähle ein Grundmodell. Preis und Regelwerte aktualisieren sich bei jeder Auswahl. Ein neuer Entwurf braucht die Freigabe der Spielleitung.</p>
 <div class="workspace"><section id="setup" aria-labelledby="setting"><h2 id="setting">Entwurf einstellen</h2>
 <div class="field"><label for="frame">Grundmodell</label><select id="frame"></select></div>
 <div class="field"><label for="name">Name</label><input id="name" maxlength="80" placeholder="Optional: Eigener Name"></div>
@@ -32,8 +66,10 @@ dt{color:var(--brass);font-weight:700}dd{margin:0}.limits{font-size:.89rem}.limi
 </section>
 <section class="card" aria-labelledby="itemName"><p class="eyebrow" id="tagline"></p><h2 id="itemName"></h2><dl class="metrics" id="metrics"></dl><dl class="limits" id="details"></dl>
 <p class="note custom" id="flavour"></p><p class="note" id="exportHint"></p><div class="actions"><button type="button" class="btn primary" id="export">Karte als TXT speichern</button><button type="button" id="copy">Karte kopieren</button><button type="button" id="data">JSON speichern</button><button type="button" id="print">Drucken</button></div><p id="status" role="status"></p><div class="field" id="copyField" hidden><label for="copyText">Karte zum manuellen Kopieren</label><textarea id="copyText" rows="5" readonly></textarea></div></section></div>
+</section>
 <noscript>Bitte aktiviere JavaScript, um die Werkstatt zu benutzen.</noscript>
 <footer><strong>Optionale Bauvorlagen:</strong> Nicht jede denkbare Kombination ist automatisch freigegeben. Neue Entwürfe müssen vor Einkauf oder Herstellung von der Spielleitung genehmigt werden. Grundregeln für Schaden, Schutz und Werkstatt bleiben unverändert. Eingaben bleiben in deinem Browser. Das JSON ist eine Werkstattkarte, kein Foundry-Import.</footer></main>
+<script src="assets/gear-catalog.js"></script>
 <script>
 "use strict";
 const W = {
@@ -174,36 +210,137 @@ function download(json){
   const link=document.createElement("a");link.href=url;link.download="kanoria-werkstatt-"+(card.name.toLowerCase().replace(/[^a-z0-9äöüß]+/gi,"-").replace(/^-|-$/g,"")||"karte")+(json?".json":".txt");link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
   $("status").textContent="Download gestartet.";
 }
-const hashes={weapon:"waffen",armour:"ruestung",item:"items"};
+const hashes={weapon:"waffen",armour:"ruestung",clothing:"kleidung",item:"items"};
+const categoryLabels={weapon:"Waffen",armour:"Rüstung & Schilde",clothing:"Kleidung",item:"Gegenstände"};
+const table=Array.isArray(globalThis.KANORIA_GEAR_CATALOG)?globalThis.KANORIA_GEAR_CATALOG.filter(x=>x&&Object.hasOwn(hashes,x.category)&&typeof x.name==="string"&&x.name.trim()):[];
 const drafts={};
 const stateIds=["frame","name","option","level","medicine","condition","task","compare","look"];
+let category="weapon",mode="catalog";
+const fieldTips={
+  "Preis":"Preis in KR.",
+  "Schmiedekosten":"Material und Arbeit; der nötige Katalysator kommt hinzu, siehe Beschreibung.",
+  "Arbeitslohn":"Nur die Arbeit; Material ist nicht enthalten.",
+  "Schaden":"Rohschaden vor Rüstung und anderen Abzügen.",
+  "Rüstungswert":"Grundwert für den Schutz an abgedeckten Trefferzonen.",
+  "Abwehr":"Änderung des Zielwerts für Angriffe gegen dich.",
+  "Plätze":"Belegte Plätze beim Tragen.",
+  "Hände":"So viele Hände brauchst du zur Benutzung.",
+  "Haltbarkeit":"Anfangswert vor Verschleiß.",
+  "Einsätze":"So oft kann der Gegenstand benutzt werden.",
+  "Reichweite":"Wo du den Gegenstand einsetzen kannst."
+};
+const normal=(s)=>String(s??"").toLocaleLowerCase("de").replaceAll("ä","ae").replaceAll("ö","oe").replaceAll("ü","ue").replaceAll("ß","ss").normalize("NFD").replace(/\p{M}/gu,"");
+const present=(v)=>v!==undefined&&v!==null&&String(v).trim()!=="";
+function elem(tag,value,cls){
+  const node=document.createElement(tag);
+  if(present(value))node.textContent=String(value);
+  if(cls)node.className=cls;
+  return node;
+}
+function gearMetrics(row){
+  return [[row.priceKind==="recipe"?"Schmiedekosten":row.priceKind==="labour"?"Arbeitslohn":"Preis",present(row.price)?row.price+" KR":null],["Schaden",row.damage],["Rüstungswert",row.ar],["Abwehr",row.guard],["Plätze",row.slots],["Hände",row.hands],["Haltbarkeit",row.wear],["Einsätze",row.uses],["Reichweite",row.range]].filter(([,v])=>present(v));
+}
+async function copyCatalogue(value,status,box,input){
+  box.hidden=true;
+  try{
+    await navigator.clipboard.writeText(value);
+    status.textContent="Ausrüstungskarte kopiert.";
+  }catch{
+    box.hidden=false;
+    input.value=value;
+    input.focus();input.select();
+    status.textContent="Karte markiert. Du kannst sie mit Strg+C oder ⌘C kopieren.";
+  }
+}
+function gearEntry(row){
+  const core=row.source==="core";
+  const source=(core?(row.priceKind==="recipe"?"Schmiederezept · Regelwerk":"Grundregelwerk"):(row.designKind==="variant"?"Optionale Variante":"Optionaler Entwurf"))+(present(row.page)?" · S. "+row.page:"");
+  const article=elem("article",null,"gear-entry");
+  const heading=elem("div",null,"gear-eyebrow");
+  heading.append(elem("span",row.family||categoryLabels[row.category]),elem("span",source,"gear-badge"+(core?"":" optional")));
+  const metrics=gearMetrics(row);
+  const defs=elem("dl",null,"metrics");
+  for(const [name,value] of metrics){
+    const group=elem("div");const title=elem("dt",name);title.title=fieldTips[name];group.append(title,elem("dd",value));defs.append(group);
+  }
+  article.append(heading,elem("h3",row.name),defs);
+  if(present(row.effect))article.append(elem("p",row.effect));
+  if(present(row.base))article.append(elem("p","Grundmodell: "+row.base,"note"));
+  if(!core)article.append(elem("p","Nur mit Freigabe der Spielleitung.","note"));
+  const actions=elem("div",null,"actions"), button=elem("button","Karte kopieren");
+  button.type="button";button.setAttribute("aria-label","Karte kopieren: "+row.name);
+  actions.append(button);
+  const box=elem("label",null,"field gear-copybox"), input=elem("textarea");
+  input.readOnly=true;input.rows=4;
+  box.append(elem("span","Karte zum manuellen Kopieren"),input);box.hidden=true;
+  const status=elem("p",null,"note");status.setAttribute("role","status");
+  button.addEventListener("click",()=>copyCatalogue([row.name,source,...metrics.map(([n,v])=>n+": "+v),row.effect,present(row.base)?"Grundmodell: "+row.base:null,!core?"Freigabe der Spielleitung erforderlich.":null].filter(present).join("\n"),status,box,input));
+  article.append(actions,status,box);
+  return article;
+}
+function listCatalogue(){
+  const target=$("gearCards"), family=$("gearFamily").value, source=$("gearSource").value;
+  const terms=normal($("gearSearch").value).trim().split(/\s+/).filter(Boolean);
+  const rows=table.filter(row=>{
+    if(row.category!==category||family&&row.family!==family||source&&row.source!==source)return false;
+    const hay=normal([row.name,row.family,row.region,row.effect,row.base,row.damage,row.ar,row.guard,row.range,row.page].filter(present).join(" "));
+    return terms.every(t=>hay.includes(t));
+  });
+  const result=rows.length===1?"1 Gegenstand":rows.length+" Gegenstände";
+  $("gearCount").textContent=rows.length?result:table.length?"Keine Treffer. Ändere die Suche oder die Filter.":"Der Ausrüstungskatalog konnte nicht geladen werden. „Selbst bauen“ funktioniert weiterhin.";
+  target.replaceChildren(...rows.map(gearEntry));
+}
+function updateCatalogue(){
+  $("catalogTitle").textContent=categoryLabels[category];
+  const families=[...new Set(table.filter(r=>r.category===category&&present(r.family)).map(r=>String(r.family)))].sort((a,b)=>a.localeCompare(b,"de"));
+  options($("gearFamily"),[["","Alle Familien"],...families.map(f=>[f,f])]);
+  $("gearSearch").value="";
+  listCatalogue();
+}
 function selectKind(target){
   if(target===kind)return;
   drafts[kind]=Object.fromEntries(stateIds.map(id=>[id,$(id).value]));
   kind=target;
-  for(const b of document.querySelectorAll("[data-kind]"))b.setAttribute("aria-pressed",b.dataset.kind===kind);
   $("status").textContent="";
   reset();
   if(drafts[kind]){
     for(const id of stateIds)if(id!=="option")$(id).value=drafts[kind][id];
     update();
-    $( "option").value=drafts[kind].option;
+    $("option").value=drafts[kind].option;
     update();
   }
 }
-function selectHash(){
-  const target=Object.keys(hashes).find(k=>hashes[k]===location.hash.slice(1));
-  if(target)selectKind(target);
+function syncMode(){
+  $("catalog").hidden=mode!=="catalog";
+  $("builder").hidden=mode!=="build";
+  for(const b of document.querySelectorAll("[data-mode]"))b.setAttribute("aria-pressed",b.dataset.mode===mode);
+  const clothing=category==="clothing";
+  if(!clothing)selectKind(category);
+  document.querySelector(".workspace").hidden=clothing;
+  $("builderIntro").textContent=clothing?"Gewöhnliche Kleidung kannst du frei beschreiben, ohne ihre Regeln zu ändern. Wähle dafür ein vorhandenes Kleidungsstück im Katalog. Einen Anzug mit Rüstungswert entwirfst du unter „Rüstung & Schilde“.":"Wähle ein Grundmodell. Preis und Regelwerte aktualisieren sich bei jeder Auswahl. Ein neuer Entwurf braucht die Freigabe der Spielleitung.";
 }
-for(const button of document.querySelectorAll("[data-kind]"))button.addEventListener("click",()=>{
-  const target=button.dataset.kind;
-  selectKind(target);
+function switchCategory(target){
+  if(category===target)return;
+  category=target;
+  for(const b of document.querySelectorAll("[data-category]"))b.setAttribute("aria-pressed",b.dataset.category===category);
+  updateCatalogue();syncMode();
+}
+function selectHash(){
+  const target=Object.keys(hashes).find(k=>hashes[k]===location.hash.slice(1))||"weapon";
+  switchCategory(target);
+}
+for(const button of document.querySelectorAll("[data-mode]"))button.addEventListener("click",()=>{mode=button.dataset.mode;syncMode();});
+for(const button of document.querySelectorAll("[data-category]"))button.addEventListener("click",()=>{
+  const target=button.dataset.category;
+  switchCategory(target);
   location.hash=hashes[target];
 });
+$("gearSearch").addEventListener("input",listCatalogue);
+for(const id of ["gearFamily","gearSource"])$(id).addEventListener("change",listCatalogue);
 window.addEventListener("hashchange",selectHash);
 for(const el of document.querySelectorAll("#setup input, #setup textarea"))el.addEventListener("input",update);
 for(const el of document.querySelectorAll("#setup select"))el.addEventListener("change",update);
 $("copy").addEventListener("click",copyCard); $("export").addEventListener("click",()=>download(false)); $("data").addEventListener("click",()=>download(true)); $("print").addEventListener("click",()=>window.print());
 options($("level"),impact.map((_,i)=>[String(i+1),String(i+1)]));
-options($("medicine"),Object.entries(M).map(([k,m])=>[k,m[0]]));reset(); selectHash();
+options($("medicine"),Object.entries(M).map(([k,m])=>[k,m[0]]));reset(); updateCatalogue(); syncMode(); selectHash();
 </script></body></html>
