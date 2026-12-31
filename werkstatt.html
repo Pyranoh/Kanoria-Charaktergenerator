@@ -97,7 +97,7 @@ function update(){
   const key=$("frame").value, f=kinds[kind][1][key];
   if(!f)return;
   const prev=$("option").value;
-  options($("option"),[["","Ohne Zusatzoption"],...allowed(key,f).map(([k,o])=>[k,`${o[0]} · +${o[2]} Kr`])],prev);
+  options($("option"),[["","Ohne Zusatzoption"],...allowed(key,f).map(([k,o])=>[k,`${o[0]} · +${o[2]} KR`])],prev);
   const opt=$("option").value,o=O[opt], med=key==="medical", taskNeeded=kind==="item"&&!med;
   $("levelField").hidden=kind!=="weapon";
   $("medicineField").hidden=!med; $("taskField").hidden=!taskNeeded; $("conditionField").hidden=opt!=="robust";
@@ -106,7 +106,7 @@ function update(){
   $("taskHelp").textContent=taskNeeded?f[6]:"";
   const mp=med?M[$("medicine").value]:null;
   const name=$("name").value.trim()||mp?.[0]||f[0], price=(mp?.[1]??f[1])+(o?.[2]??0), slots=mp?.[2]??f[3];
-  const metrics=[["Preis",`${price} Kr`],["Plätze",String(slots)]], details=[];
+  const metrics=[["Preis",`${price} KR`],["Plätze",String(slots)]], details=[];
   let wears=null, uses=null, hands=null, base=mp?.[4]??"", refs, result=null;
   if(kind==="weapon"){
     const lv=Number($("level").value), bonus=impact[lv-1], baseRoll=`1W${f[5]} + ${bonus}`; hands=f[4]; wears=f[6]; base=f[7];
@@ -134,7 +134,7 @@ function update(){
   if(taskNeeded)details.push(["Benannte Aufgabe", $("task").value.trim()||"Noch nicht festgelegt."]);
   const isSmall=price<=8;
   const recipe=isSmall?`Genehmigte Bauvorlage, trockener Platz, passende Werkzeuge, eine Arbeitsperiode und ${Math.ceil(price/2)} Einheiten Schrott. Sinn 13, bei wirklich schwerer Arbeit Tatkraft 13; höchstens ein zutreffender Beruf oder Helfer (+2). Knapp verfehlt: 1 Schrott zusätzlich zum Fertigstellen. Deutlich verfehlt: Projekt behalten, 1 Schrott verlieren und erst nach Ersatz in der nächsten Arbeitsperiode erneut versuchen.`:"Zum Listenpreis in Auftrag geben oder nur nach einem ausdrücklich passenden gedruckten Rezept herstellen.";
-  details.push(["Herstellung",recipe],["Wiederverkauf",uses!=null?`Unbenutzt und intakt: bis ${Math.floor(price/2)} Kr; benutzt: 0 Kr. Nie mehr als der übliche Preis des Käufers.`:`Intakt: bis ${Math.floor(price/2)} Kr, nie mehr als der übliche Preis des Käufers.`]);
+  details.push(["Herstellung",recipe],["Wiederverkauf",uses!=null?`Unbenutzt und intakt: bis ${Math.floor(price/2)} KR; benutzt: 0 KR. Nie mehr als der übliche Preis des Käufers.`:`Intakt: bis ${Math.floor(price/2)} KR, nie mehr als der übliche Preis des Käufers.`]);
   const compare=$("compare").value.trim(); if(compare)details.push(["Vergleich",compare]);
   details.push(["Regelverweis",refs+" Herstellung: S. 51."]);
   $("itemName").textContent=name; $("tagline").textContent=med?"Kataloggegenstand · Werte unverändert":kinds[kind][0]+" · optionaler Entwurf";

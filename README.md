@@ -5,6 +5,7 @@ Eigenständiges Browser-Werkzeug für Spielfiguren der Stufe 1. Öffne `index.ht
 - Geführte Erstellung und regelkonforme Zufallsfiguren
 - Ausfüllbarer, vorausgefüllter Originalbogen (zwei PDF-Seiten), Druckansicht und JSON-Export für das native Kanoria-System in Foundry
 - Deutsche Oberfläche; exportierte Schlüssel und Regelwerte bleiben unverändert
+- Optionales Porträt (JPG, PNG, WebP) im PDF-Export. Das Bild wird im Browser verarbeitet, nicht übertragen und nicht in die Foundry-JSON geschrieben.
 
 Die Seite enthält weder das Regelbuch noch das Foundry-Testpaket. Für GitHub Pages veröffentliche den Inhalt dieses Ordners von `main`, Verzeichnis `/ (root)`.
 
@@ -16,4 +17,8 @@ Für Foundry: In der Akteursleiste des nativen Kanoria-Systems „Import Kanoria
 - Rüstungen: Schutz, Abdeckung, Haltbarkeit, Abwehrmalus sowie Schilde.
 - Gegenstände: lokale Werkzeuge, Verbrauchsgüter und unveränderte medizinische Katalogpackungen.
 
-Jede Vorlage zeigt den Preis in Kronen; Textkarte und Werkstatt-JSON enthalten denselben Preis. Werkstatt-JSON ist kein Foundry-Item-Import. Eigene Entwürfe sind Vorschläge, die die Spielleitung freigibt. Die Seite illustrieren die textlosen Motive aus Kanoria 1.2.1, Seiten 7 und 76.
+Jede Vorlage zeigt den Preis in KR; Textkarte und Werkstatt-JSON enthalten denselben Preis. Werkstatt-JSON ist kein Foundry-Item-Import. Eigene Entwürfe sind Vorschläge, die die Spielleitung freigibt. Die Seite illustrieren die textlosen Motive aus Kanoria 1.2.1, Seiten 7 und 76.
+
+### Porträt nach dem Export ändern
+
+Klicke in Adobe Acrobat Desktop oder in einer kompatiblen PDF-Anwendung auf das Porträtfeld oben auf Seite 1 und wähle eine lokale Bilddatei. Browser-Vorschauen zeigen das vorhandene Porträt, unterstützen die Bildauswahl aber meist nicht. In diesem Fall ersetze das Bild im Generator und exportiere erneut.
