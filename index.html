@@ -10,19 +10,22 @@ h1{font-size:clamp(2rem,7vw,3.8rem)}h1 small{display:block;font:600 .94rem syste
 header{padding-bottom:1.3rem;border-bottom:1px solid var(--edge);background-image:linear-gradient(145deg,transparent 58%,#365759 58.2%,transparent 58.5%)}
 progress{width:100%;height:.65rem;accent-color:var(--brass);display:block;margin:1.1rem 0}.lead,footer{color:var(--muted)}
 label{display:grid;grid-template-columns: minmax(8rem,2fr) minmax(0,3fr);gap:.6em;align-items:center;margin:.55em 0}
-input,select,button{font:inherit;color:var(--ink);background:#102e36;border:1px solid var(--edge);border-radius:.5em;padding:.6em .7em;min-width:0;min-height:44px}
-button,summary{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,h2:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+input,select,button,textarea{font:inherit;color:var(--ink);background:#102e36;border:1px solid var(--edge);border-radius:.5em;padding:.6em .7em;min-width:0;min-height:44px}
+button,summary{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,h2:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}button:not([disabled]):hover{border-color:var(--brass)}button.primary{color:#102027;background:var(--brass);font-weight:bold;margin-inline-start:auto}button:disabled,select:disabled{opacity:.55}
 details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd{margin:0 0 .45em}[role=alert]{color:#ffb5a8}footer{margin-top:1.3rem;padding-top:1rem;border-top:1px solid var(--edge);font-size:.88rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem}.stats>div{border:1px solid var(--edge);border-radius:.5rem;padding:.5rem;text-align:center}.stats dd{font-size:1.35rem}
+.pdf-editor{border:1px solid var(--edge);border-radius:.5rem;padding:.65rem .8rem}.pdf-editor>summary{font-weight:bold;color:var(--brass)}.pdf-editor details{padding:.3rem .5rem;border-top:1px solid var(--edge)}.pdf-check{display:flex;justify-content:space-between;align-items:center}.pdf-check input{min-height:0;width:1.2rem;height:1.2rem;accent-color:var(--brass)}
 [hidden]{display:none !important}
 @media(max-width:520px){label{grid-template-columns:1fr;gap:.2em}button.primary{margin-inline-start:0}}
 @media print{body,main{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer{color:black}nav,progress{display:none}}
-</style></head>
-<body><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header>
+</style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
+<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html" aria-current="page">Charakter</a><a href="werkstatt.html#waffen">Waffen</a><a href="werkstatt.html#ruestung">Rüstung</a><a href="werkstatt.html#items">Gegenstände</a></div>
 <progress id="progress" max="5" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
 <noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
-<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst ein vorausgefülltes, bearbeitbares PDF speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer></main>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer></main>
+<script src="./assets/pdf-lib.bundle.js" defer></script>
+<script src="./assets/sailor-record.js" defer></script>
 <script>
 // Tides of Kanoria core book pp. 8–17, 22–26, 34, 41–42, 76–78, 133–134.
 const IMPACT = Object.freeze([4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10]);
@@ -299,7 +302,7 @@ function show(focus=false){
  ${ref(weaponName[s.weapon],`${c.impact.formula?.replace("d","W")??"Kein Schadenswurf"} · ${rangeDe[c.impact.range]??c.impact.range}`)}${weaponNote[s.weapon]?ref("Waffenregel",weaponNote[s.weapon]):""}${ref("Rollenvorteil",edge[s.role])}
  ${ref("Startpaket",`${t(c.pack.name)} · ${c.record.slots}/6 Plätze · ${s.crowns} Kronen übrig`)}
  ${ref("Ausrüstung",c.record.equipment.map((item,i)=>(i===0?weaponName[s.weapon]:t(item.name))+(item.uses?` (×${item.uses})`:"")).join(", "))}
- ${c.record.homePort?ref("Heimathafen",c.record.homePort):""}${c.record.rival?ref("Rivalen oder alte Schuld",c.record.rival):""}</dl>`;
+ ${c.record.homePort?ref("Heimathafen",c.record.homePort):""}${c.record.rival?ref("Rivalen oder alte Schuld",c.record.rival):""}</dl>`+pdfSheetEditor(state);
  }
  pane.innerHTML=`<p class="eyebrow">Stufe 1 · Schritt ${step+1} von 5</p><h2 id="heading" tabindex="-1">${steps[step]}</h2>`+html;
  document.querySelector("progress").value=step+1;
@@ -307,70 +310,80 @@ function show(focus=false){
  sync();if(focus)document.querySelector("#heading").focus();
 }
 function read(){for(const field of pane.querySelectorAll("input, select"))state[field.name]=field.value;}
-/** Build a single-page PDF 1.7 with editable AcroForm text fields. */
-function makeSheetPdf(build){
- const c=buildPreview(build),s=c.system,a=s.approaches;
- const objects=[null],reserve=()=>objects.push("")-1, add=(v)=>objects.push(v)-1;
- const catalog=reserve(),pages=reserve(),page=reserve(),form=reserve(),font=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),bold=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
- const boxes=[],drawing=[];
- const cp={"€":128,"‚":130,"„":132,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151};
- const hex=(v)=>Array.from(String(v??"")).map(ch=>{const code=ch.codePointAt(0);return (Object.hasOwn(cp,ch)?cp[ch]:code<256?code:63).toString(16).padStart(2,"0");}).join("");
- const u16=(v)=>"FEFF"+String(v??"").split("").map(ch=>ch.charCodeAt(0).toString(16).padStart(4,"0")).join("");
- const tx=(v,x,y,sz=10,f="F0",ink=".10 .22 .24")=>`${ink} rg BT /${f} ${sz} Tf 1 0 0 1 ${x} ${y} Tm <${hex(v)}> Tj ET\n`;
- const stream=(value,extra="")=>`<< /Length ${value.length}${extra} >>\nstream\n${value}endstream`;
- function lines(val,limit,max){
-  const out=[];
-  for(const para of String(val??"").split(/\r?\n/)){
-   let row="";
-   for(let word of para.split(/\s+/)){
-    if(!word)continue;
-    if(row.length&&row.length+word.length+1>limit){out.push(row);row="";}
-    while(word.length>limit){out.push(word.slice(0,limit));word=word.slice(limit);}
-    row+=(row?" ":"")+word;
-   }
-   out.push(row);
-  }
-  return out.slice(0,max);
+/** Keep the original AcroForm pages, artwork and widgets; only populate field values. */
+const pdfDraft={};
+function basePdfValues(build){
+ const c=buildPreview(build),s=c.system,a=s.approaches, canvas=build.pack==="lock";
+ const values={name:c.name,nameRecord:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:s.trade,homePort:c.record.homePort,rival:c.record.rival,
+ drive:plus(a.drive),sense:plus(a.sense),voice:plus(a.voice),aim:plus(c.stats.aim),guard:c.stats.guard,impact:plus(c.stats.impact),hp:c.stats.current,hpMax:c.stats.max,pulse:s.pulse,crowns:s.crowns,
+ roleEdge:ROLE_EDGES[s.role],memory:MEMORIES[s.origin]+" — +2 once per voyage on a fitting approach check, instead of help or trade.",
+ weapon:WEAPONS[s.weapon].name,weaponReach:c.impact.range,weaponEffect:(c.impact.die?"1d"+c.impact.die:"No damage")+(c.impact.restrictions?" · "+c.impact.restrictions:""),
+ reactionReady:true,rescued:false,memoryUsed:false,armor:canvas?"Canvas jack":"Free outfit (AR 0)",armorWear:canvas?"6 / 6":"",slotsUsed:c.record.slots,slotsMax:6};
+ // p. 20 starting loadouts and the equipment catalogue. Uses are not item quantity.
+ c.record.equipment.forEach((row,i)=>{
+  const k="gear."+(i+1)+".";
+  Object.assign(values,{[k+"item"]:row.name,[k+"qty"]:1,[k+"slots"]:i===0?FREE_WEAPONS[s.weapon]:1});
+  if(row.name==="Canvas jack")values[k+"wear"]="6 / 6";
+  if(row.uses)values[k+"notes"]=row.uses+" "+(row.uses===1?"use":"uses");
+ });
+ for(const key of ["head","torso","rightArm","leftArm","rightLeg","leftLeg"]){
+  const k="wound."+key+".";
+  values[k+"ar"]=Number(canvas&&key==="torso");values[k+"grade"]=0;values[k+"stable"]=false;
  }
- function field(key,label,val,x,y,w,height=25,multi=false){
-  const size=10;
-  drawing.push(tx(label,x,y+height+6,8,"F1"));
-  const ap=`q 0 0 ${w} ${height} re W n\n.961 .970 .964 rg 0 0 ${w} ${height} re f\n.42 .56 .54 RG .7 w .35 .35 ${w-.7} ${height-.7} re S\n/Tx BMC\n`+
-    lines(val,Math.max(4,Math.floor((w-14)/6)),multi?Math.max(1,Math.floor((height-11)/13)):1).map((v,i)=>tx(v,6,multi?height-15-i*13:8,size)).join("")+"EMC\nQ\n";
-  const appearance=add(stream(ap,` /Type /XObject /Subtype /Form /BBox [0 0 ${w} ${height}] /Resources << /Font << /F0 ${font} 0 R >> >>`));
-  boxes.push(add(`<< /Type /Annot /Subtype /Widget /FT /Tx /T (${key}) /TU <${u16(label)}> /Rect [${x} ${y} ${x+w} ${y+height}] /P ${page} 0 R /F 4 /Ff ${multi?4096:0} /DA (/F0 ${size} Tf .10 .22 .24 rg) /V <${u16(val)}> /DV <${u16(val)}> /AP << /N ${appearance} 0 R >> /MK << /BC [.42 .56 .54] /BG [.961 .970 .964] >> /BS << /W .7 /S /S >> >>`));
+ return values;
+}
+const locations=[["head","Kopf"],["torso","Rumpf"],["rightArm","Rechter Arm"],["leftArm","Linker Arm"],["rightLeg","Rechtes Bein"],["leftLeg","Linkes Bein"]];
+const pdfFieldGroups=[
+ ["Identität und Mannschaft",[
+  ["name","Figurenname",60],["pronouns","Pronomen",24],["level","Stufe",2],["tier","Tier",1],["role","Rolle",35],["origin","Herkunft",35],["trade","Bordberuf",45],["ship","Schiff oder Crew",52],["homePort","Heimathafen",44],["rival","Rivalen oder alte Schuld",44]]],
+ ["Werte und laufende Optionen",[
+  ["drive","Tatkraft",6],["sense","Gespür",6],["voice","Stimme",6],["aim","Zielen",6],["guard","Verteidigung",6],["impact","Stufenbonus auf Schaden",16],["hp","Aktuelle LP",5],["hpMax","Maximale LP",5],["pulse","Pulse (0–2)",1],["crowns","Kronen",8],["speedNotes","Bewegungsnotizen",50],
+  ["reactionReady","Reaktion bereit",0],["rescued","Rettung in dieser Szene benutzt",0],["memoryUsed","Herkunftserinnerung in dieser Reise benutzt",0],["roleEdge","Rollenvorteil",170],["memory","Herkunftserinnerung",165],["weapon","Gezogene Waffe",45],["weaponReach","Reichweite",18],["weaponEffect","Waffenwürfel, Effekt und Verschleiß",58],["gift","Mahlzeitbindung oder Gabe (falls vorhanden)",270]]],
+ ["Talente und Bindungen",[
+  ["talent6","Stufe 6: Pfad / Talent (noch nicht freigeschaltet)",98],["talent11","Stufe 11: Pfad / Talent (noch nicht freigeschaltet)",98],["talent16","Stufe 16: Pfad / Talent (noch nicht freigeschaltet)",98],
+  ["keepsake","Andenken oder Bindung zur Crew",160],["promise","Versprechen oder bezahlter Preis",160]]],
+ ["Trefferzonen und Wunden",[
+  ["nameRecord","Name auf Seite 2",60],
+  ...locations.flatMap(([k,unit])=>[[`wound.${k}.ar`,unit+" · Rüstungswert",4],[`wound.${k}.grade`,unit+" · Wundgrad (0–III)",4],[`wound.${k}.stable`,unit+" · stabilisiert",0],[`wound.${k}.notes`,unit+" · Folgen und Notizen",57]])]],
+ ["Rüstung und Widerstände",[
+  ["armor","Rüstung",36],["armorWear","Rüstung · Haltbarkeit aktuell / max.",13],["shield","Schild",32],["shieldWear","Schild · Haltbarkeit aktuell / max.",13],["accessory","Accessoire",42],["resistances","Resistenzen · Typ / Stärke / Grenze",72]]],
+ ...Array.from({length:6},(_,i)=>[`Ausrüstung · Zeile ${i+1}`,[["item","Gegenstand",44],["qty","Anzahl",5],["slots","Plätze",5],["wear","Haltbarkeit aktuell / max.",14],["notes","Verwendung oder Notiz",50]].map(([k,l,n])=>[`gear.${i+1}.${k}`,l,n])]),
+ ["Kontakt und Logbuch",[
+  ["slotsUsed","Belegte Plätze",4],["slotsMax","Maximale Plätze",4],["contact","Hafenkontakt und Treffpunkt",64],["log","Zustände, Vorräte oder nächster Hafen",285]]]
+];
+function pdfSheetEditor(build){
+ const defaults=basePdfValues(build);
+ return `<details id="pdf-editor" class="pdf-editor"><summary>Originalbogen vollständig bearbeiten</summary>
+ <p class="lead">Die Werte deiner Figur sind vorausgefüllt. Freie Felder wie Pronomen, Versprechen und Hafenkontakte kannst du ergänzen. Unbenutzte Fähigkeiten, spätere Talente und leere Inventarzeilen dürfen leer bleiben. Änderungen hier gelten nur für das PDF, nicht für Foundry-JSON.</p>
+ ${pdfFieldGroups.map(([group,fields])=>`<details><summary>${esc(group)}</summary>${fields.map(([name,label,max])=>{
+  const val=pdfDraft[name]??defaults[name]??"";
+  if(!max)return `<label class="pdf-check"><span>${esc(label)}</span><input type="checkbox" data-pdf-field="${esc(name)}"${val?" checked":""}></label>`;
+  if(max>=98)return `<label><span>${esc(label)}</span><textarea rows="2" maxlength="${max}" data-pdf-field="${esc(name)}">${esc(String(val).slice(0,max))}</textarea></label>`;
+  return `<label><span>${esc(label)}</span><input maxlength="${max}" data-pdf-field="${esc(name)}" value="${esc(String(val).slice(0,max))}"></label>`;
+ }).join("")}</details>`).join("")}</details>`;
+}
+async function makeSheetPdf(build){
+ if(!globalThis.PDFLib||!globalThis.KANORIA_RECORD_B64)throw new Error("Originalbogen nicht geladen.");
+ const buf=Uint8Array.from(atob(globalThis.KANORIA_RECORD_B64),c=>c.charCodeAt(0));
+ const pdf=await PDFLib.PDFDocument.load(buf);
+ const form=pdf.getForm(), vals={...basePdfValues(build),...pdfDraft}, font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+ const subset=new Set(font.getCharacterSet());
+ // Preserve full Unicode field data. For glyphs unavailable in Helvetica, use a
+ // fallback only in the default drawn appearance; PDF editors retain actual text.
+ const backups=[];
+ for(const field of form.getFields()){
+  const key=field.getName(), v=vals[key];
+  if(v==null)continue;
+  if(field instanceof PDFLib.PDFCheckBox){v?field.check():field.uncheck();continue;}
+  if(!(field instanceof PDFLib.PDFTextField))continue;
+  const max=field.getMaxLength(), raw=max?String(v).slice(0,max):String(v);
+  const display=Array.from(raw).map(ch=>subset.has(ch.codePointAt(0))||ch==="\n"||ch==="\r"?ch:(ch.normalize("NFKD").replace(/\p{M}/gu,"").split("").filter(c=>subset.has(c.codePointAt(0))).join("")||"?")).join("");
+  field.setText(display);
+  if(raw!==display)backups.push([field,raw]);
  }
- function section(label,y){
-  drawing.push(`.84 .88 .85 rg 34 ${y-5} 527 21 re f\n`+tx(label,43,y+2,9,"F1"));
- }
- drawing.push(".07 .17 .20 rg 0 744 595 98 re f\n.80 .58 .30 rg 0 742 595 2 re f\n");
- drawing.push(tx("OCEAN SOVEREIGNS  /  WERFTBUCH",34,810,9,"F1",".96 .77 .49"),tx("Tides of Kanoria",34,775,28,"F1","1 .97 .90"),tx("Charakterbogen  ·  Ausfüllbare Fassung",34,755,10,"F0","1 .97 .90"));
- section("01   IDENTITÄT",714);
- field("name","Name",c.name,34,662,270);field("level","Stufe",s.level,317,662,65);field("origin","Herkunft",t(s.origin),395,662,166);
- field("role","Rolle",t(s.role),34,610,142);field("trade","Bordberuf",build.trade==="custom"?s.trade:t(s.trade),189,610,170);field("port","Heimathafen",c.record.homePort,372,610,189);
- field("rival","Rivalen oder alte Schuld",c.record.rival,34,563,527,22,true);
- section("02   ANSÄTZE UND KAMPF",535);
- field("drive","Tatkraft",plus(a.drive),34,484,92);field("sense","Gespür",plus(a.sense),139,484,92);field("voice","Stimme",plus(a.voice),244,484,92);
- field("guard","Verteidigung",c.stats.guard,349,484,99);field("aim","Zielen",plus(c.stats.aim),461,484,100);
- field("hp","LP aktuell",s.hp.value,34,436,92);field("maxhp","LP max.",c.stats.max,139,436,92);field("pulse","Pulse",s.pulse,244,436,92);field("crowns","Kronen",s.crowns,349,436,99);field("slots","Plätze belegt",`${c.record.slots}/6`,461,436,100);
- field("edge","Rollenvorteil",edge[s.role],34,377,527,32,true);
- section("03   WAFFE UND AUSRÜSTUNG",350);
- field("weapon","Waffe",weaponName[s.weapon],34,299,184);field("damage","Schaden",c.impact.formula?.replace("d","W")??"Kein Schadenswurf",231,299,128);
- field("range","Reichweite",rangeDe[c.impact.range]??c.impact.range,372,299,189);
- field("gear","Ausrüstung und Waffenregeln",c.record.equipment.map((item,i)=>(i===0?weaponName[s.weapon]:t(item.name))+(item.uses?` (×${item.uses})`:"")).join(", ")+(weaponNote[s.weapon]?"\n"+weaponNote[s.weapon]:""),34,210,527,61,true);
- section("04   LOGBUCH",181);
- field("log","Geschichte, Herkunftserinnerung und Notizen",`${t(MEMORIES[s.origin])}: einmal pro Reise +2 auf eine passende Probe statt Berufs- oder Hilfebonus.\n`,34,50,527,103,true);
- drawing.push(tx("KANORIA    /    CHARAKTERBOGEN",34,28,8,"F1"),tx("Die Werte werden nicht automatisch neu berechnet.",335,28,8));
- const content=add(stream(drawing.join("")));
- objects[catalog]=`<< /Type /Catalog /Pages ${pages} 0 R /AcroForm ${form} 0 R /Lang (de) >>`;
- objects[pages]=`<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`;
- objects[page]=`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 595 842] /Tabs /R /Resources << /Font << /F0 ${font} 0 R /F1 ${bold} 0 R >> >> /Contents ${content} 0 R /Annots [${boxes.map(i=>i+" 0 R").join(" ")}] >>`;
- objects[form]=`<< /Fields [${boxes.map(i=>i+" 0 R").join(" ")}] /DR << /Font << /F0 ${font} 0 R >> >> /DA (/F0 10 Tf .10 .22 .24 rg) >>`;
- let pdf="%PDF-1.7\n%\xE2\xE3\xCF\xD3\n",offsets=[0];
- for(let i=1;i<objects.length;i++){offsets.push(pdf.length);pdf+=`${i} 0 obj\n${objects[i]}\nendobj\n`;}
- const xref=pdf.length;
- pdf+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`+offsets.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objects.length} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
- return new Uint8Array(Array.from(pdf,ch=>ch.charCodeAt(0)));
+ form.updateFieldAppearances(font);
+ for(const [field,raw] of backups)field.acroField.setValue(PDFLib.PDFHexString.fromText(raw));
+ return pdf.save({updateFieldAppearances:false});
 }
 function downloadLocal(payload,mime,name){
  const url=URL.createObjectURL(new Blob([payload],{type:mime}));
@@ -378,12 +391,12 @@ function downloadLocal(payload,mime,name){
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function fileBase(name){return name.replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"kanoria-figur";}
-function act(action){
+async function act(action){
  read();status.textContent="";
- if(action==="random"){state={...randomBuild(),rival:pick(debts,Math.random)};step=4;show(true);return;}
+ if(action==="random"){for(const k of Object.keys(pdfDraft))delete pdfDraft[k];state={...randomBuild(),rival:pick(debts,Math.random)};step=4;show(true);return;}
  if(action==="back"){step--;show(true);return;}
  if(action==="print"){window.print();return;}
- if(action==="pdf"){try{downloadLocal(makeSheetPdf(state),"application/pdf",fileBase(state.name)+".pdf");status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";}catch{status.textContent="PDF-Export fehlgeschlagen.";}return;}
+ if(action==="pdf"){try{downloadLocal(await makeSheetPdf(state),"application/pdf",fileBase(state.name)+".pdf");status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";}catch{status.textContent="PDF-Export fehlgeschlagen.";}return;}
  if(step===0&&!state.name.trim()){status.textContent="Gib deiner Figur zuerst einen Namen.";pane.querySelector('[name="name"]').focus();return;}
  if(step===1&&state.trade==="custom"&&!state.customTrade.trim()){status.textContent="Gib deinem eigenen Beruf einen Namen.";pane.querySelector('[name="customTrade"]').focus();return;}
  if(step<4){step++;show(true);return;}
@@ -394,7 +407,8 @@ function act(action){
  }catch(e){status.textContent="Export nicht möglich. Prüfe deine Angaben.";}
 }
 pane.addEventListener("change",sync);
-pane.addEventListener("keydown",event=>{if(event.key==="Enter"&&event.target.matches("input")){event.preventDefault();act("next");}});
+pane.addEventListener("input",event=>{const el=event.target,k=el.dataset.pdfField;if(!k)return;pdfDraft[k]=el.type==="checkbox"?el.checked:el.value;});
+pane.addEventListener("keydown",event=>{if(event.key==="Enter"&&event.target.matches("input:not([data-pdf-field])")){event.preventDefault();act("next");}});
 nav.addEventListener("click",event=>{const action=event.target.closest("[data-act]")?.dataset.act;if(action)act(action);});
 show();
 </script></body></html>

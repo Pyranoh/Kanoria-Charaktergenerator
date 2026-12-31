@@ -1,0 +1,39 @@
+/* Kanoria 1.2.1, pp. 7 and 76. Decorative, textless art; no PDF content or spoilers. */
+body.kanoria-art {
+  background:
+    linear-gradient(180deg,rgba(8,21,26,.76),rgba(8,21,26,.95) 35rem),
+    url("./kanoria-sea.webp") center top / max(100%, 80rem) auto no-repeat #091b20;
+}
+.kanoria-art main > header {
+  margin: calc(clamp(1rem, 4vw, 2.4rem) * -.5) calc(clamp(1rem, 4vw, 2.4rem) * -.5) 0;
+  padding: clamp(1.15rem, 4vw, 3.2rem) clamp(1rem, 4vw, 2.2rem);
+  min-height: clamp(12rem, 34vw, 17rem);
+  border: 1px solid #6f8889;
+  border-radius: .75rem;
+  display: grid;
+  align-content: end;
+  background:
+    linear-gradient(90deg, rgba(7,25,30,.97) 0, rgba(7,25,30,.86) 43%, rgba(7,25,30,.40) 82%, rgba(7,25,30,.15)),
+    linear-gradient(0deg, #10282dea 0%, #10282d00 55%),
+    url("./kanoria-crew-desktop.webp") center 46% / cover no-repeat #11292e;
+}
+.kanoria-art main > header :is(h1,h1 small,.eyebrow) {color:#ffe8b7}
+.kanoria-art main > header h1 small {color:#f0eddf}
+@media (max-width: 560px) {
+  body.kanoria-art {background: linear-gradient(160deg,#203f43,#0a1a20 62%);}
+  .kanoria-art main > header {
+    min-height: 15rem;
+    background:
+      linear-gradient(0deg,#0b2028 4%,rgba(9,27,34,.91) 46%,rgba(9,27,34,.15) 86%),
+      url("./kanoria-crew-mobile.webp") center 27% / cover no-repeat #11292e;
+  }
+}
+@media print {
+  body.kanoria-art,.kanoria-art main > header {background:white}
+  .kanoria-art main > header {min-height:0;padding:0;border:0;margin:0;}
+  .kanoria-art main > header :is(h1,h1 small,.eyebrow) {color:black}
+}
+@media (forced-colors:active) {
+  body.kanoria-art,.kanoria-art main > header {background:Canvas;color:CanvasText}
+  .kanoria-art main > header :is(h1,h1 small,.eyebrow) {color:CanvasText}
+}

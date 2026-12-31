@@ -3,9 +3,17 @@
 Eigenständiges Browser-Werkzeug für Spielfiguren der Stufe 1. Öffne `index.html` lokal oder auf GitHub Pages. Keine Installation oder Anmeldung erforderlich.
 
 - Geführte Erstellung und regelkonforme Zufallsfiguren
-- Ausfüllbarer, vorausgefüllter PDF-Charakterbogen, Druckansicht und JSON-Export für das native Kanoria-System in Foundry
+- Ausfüllbarer, vorausgefüllter Originalbogen (zwei PDF-Seiten), Druckansicht und JSON-Export für das native Kanoria-System in Foundry
 - Deutsche Oberfläche; exportierte Schlüssel und Regelwerte bleiben unverändert
 
 Die Seite enthält weder das Regelbuch noch das Foundry-Testpaket. Für GitHub Pages veröffentliche den Inhalt dieses Ordners von `main`, Verzeichnis `/ (root)`.
 
-Für Foundry: In der Akteursleiste des nativen Kanoria-Systems „Import Kanoria JSON“ auswählen und die Datei öffnen. Der Import erstellt eine neue Figur. Für PDFs, die du nach dem Download bearbeitest, nutze „Speichern unter“ im PDF-Programm.
+Für Foundry: In der Akteursleiste des nativen Kanoria-Systems „Import Kanoria JSON“ auswählen und die Datei öffnen. Der Import erstellt eine neue Figur. Im letzten Schritt kannst du unter „Originalbogen vollständig bearbeiten“ auch optionale Felder ergänzen. Originalbogen und Bibliothek werden lokal aus den Dateien in `assets/` geladen; die Liste der Drittanbieter-Lizenzen steht in `assets/PDF-licenses.txt`. Kopiere für Offline-Nutzung die gesamte Ordnerstruktur. Für PDFs, die du nach dem Download bearbeitest, nutze „Speichern unter“ im PDF-Programm.
+
+## Werftwerkstatt
+
+- Waffen: Grundmodell, Stufe, erlaubte Zusätze und tatsächliche Schadensformel.
+- Rüstungen: Schutz, Abdeckung, Haltbarkeit, Abwehrmalus sowie Schilde.
+- Gegenstände: lokale Werkzeuge, Verbrauchsgüter und unveränderte medizinische Katalogpackungen.
+
+Jede Vorlage zeigt den Preis in Kronen; Textkarte und Werkstatt-JSON enthalten denselben Preis. Werkstatt-JSON ist kein Foundry-Item-Import. Eigene Entwürfe sind Vorschläge, die die Spielleitung freigibt. Die Seite illustrieren die textlosen Motive aus Kanoria 1.2.1, Seiten 7 und 76.

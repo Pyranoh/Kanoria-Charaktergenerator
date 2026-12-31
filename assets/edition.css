@@ -1,0 +1,27 @@
+.kanoria-tools-nav {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.35rem .65rem;
+  margin:.85rem 0 1.15rem;
+}
+.kanoria-tools-nav a {
+  display:inline-flex;align-items:center;
+  min-height:44px;
+  padding:.42rem .7rem;
+  border:1px solid #789899;
+  border-radius:.4rem;
+  color:#f7ecd5;
+  background:#11323b;
+  text-decoration:none;
+}
+.kanoria-tools-nav a:hover,.kanoria-tools-nav a:focus-visible {border-color:#f2c177;outline:1px solid #f2c177}
+.kanoria-tools-nav a[aria-current="page"] {color:#132126;background:#f2c177;border-color:#f2c177}
+.art-credit {display:block;color:#c0d0cf;font-size:.81rem;margin-top:.7rem}
+@media (max-width:500px){
+  .kanoria-tools-nav{gap:.35rem}
+  .kanoria-tools-nav a{padding:.37rem .49rem}
+}
+@media print{
+  .kanoria-tools-nav,.art-credit {display:none!important}
+}

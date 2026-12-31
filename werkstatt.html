@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Tides of Kanoria · Werftwerkstatt</title>
+<style>
+:root{color-scheme:dark;--shell:#142a30;--brass:#f2c177;--ink:#f4e9d8;--edge:#668183;--muted:#c0d0cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#29454a,#0a1a20 62%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(calc(100% - 1.5rem),62rem);margin:clamp(.65rem,4vw,2.5rem) auto;background:var(--shell);border:1px solid var(--edge);padding:clamp(.8rem,4vw,2.2rem);border-radius:1rem;box-shadow:0 12px 30px #0008}
+h1,h2,h3{font-family:Georgia,serif;color:var(--brass);margin:.2em 0;line-height:1.13}
+h1{font-size:clamp(2rem,7vw,3.8rem)}h1 small{display:block;font:600 .94rem system-ui;letter-spacing:.04em;margin-top:.7rem}.eyebrow{letter-spacing:.14em;color:var(--brass);font-size:.77rem;font-weight:700;text-transform:uppercase}
+header{padding-bottom:.8rem;border-bottom:1px solid var(--edge)}p{margin:.5em 0}.lead,footer,.muted{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:.9rem 0 1.15rem}a{color:var(--brass)}nav a,.btn,button,input,select,textarea{font:inherit;color:var(--ink);background:#102e36;border:1px solid var(--edge);border-radius:.5em;padding:.6em .7em;min-width:0;min-height:44px}
+nav a,.btn{display:inline-flex;align-items:center;text-decoration:none}.btn.primary,button[aria-pressed=true]{color:#102027;background:var(--brass);font-weight:bold}button{cursor:pointer}:is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.workspace{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.4rem)}
+.field{display:grid;gap:.28rem;margin:.65rem 0;min-width:0}.field label{font-weight:680}.field small{color:var(--muted)}textarea{resize:vertical;min-height:4.7rem}
+.card{min-width:0;padding:clamp(.65rem,3vw,1rem);background:#0e2228;border:1px solid var(--edge);border-radius:.75rem;align-self:start;overflow-wrap:anywhere}
+.card h2{color:#fff3dc;font-size:1.65rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6.6rem,100%),1fr));gap:.35rem;padding:0;margin:.8rem 0}.metrics>div{border:1px solid var(--edge);border-radius:.45rem;padding:.38rem;text-align:center}.metrics dd{font-size:1.07rem;font-variant-numeric:tabular-nums}.metrics dt{font-size:.73rem}
+dt{color:var(--brass);font-weight:700}dd{margin:0}.limits{font-size:.89rem}.limits dt{margin-top:.55rem}.actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem}.actions button:disabled{opacity:.52;cursor:not-allowed}.note{font-size:.87rem;color:var(--muted)}#status{min-height:1.5em;color:var(--brass)}footer{margin-top:1.1rem;padding-top:.7rem;border-top:1px solid var(--edge);font-size:.88rem}.custom{white-space:pre-wrap}[hidden]{display:none!important}
+@media(max-width:680px){.workspace{grid-template-columns:1fr}}
+@media print{body,main,.card{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer,.muted,.card h2,.note{color:black}nav,#setup,.actions,#status,footer{display:none}.workspace{display:block}.card{margin-top:1rem}}
+</style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
+<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria <small>Waffen-, Rüstungs- und Gegenstandswerkstatt</small></h1><p class="lead">Entwirf eine Bauvorlage. Preis und Regelwerte aktualisieren sich bei jeder Auswahl.</p></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html">Charakter</a><a href="werkstatt.html" aria-current="page">Werkstatt</a></div>
+<nav aria-label="Werkstatt auswählen"><button type="button" data-kind="weapon" aria-pressed="true">Waffen</button><button type="button" data-kind="armour" aria-pressed="false">Rüstung</button><button type="button" data-kind="item" aria-pressed="false">Gegenstände</button></nav>
+<div class="workspace"><section id="setup" aria-labelledby="setting"><h2 id="setting">Entwurf einstellen</h2>
+<div class="field"><label for="frame">Grundmodell</label><select id="frame"></select></div>
+<div class="field"><label for="name">Name</label><input id="name" maxlength="80" placeholder="Optional: Eigener Name"></div>
+<div class="field"><label for="option">Zusatzoption</label><select id="option"></select><small id="budget"></small></div>
+<div class="field" id="levelField"><label for="level">Stufe für das Schadensbeispiel</label><select id="level"></select><small>Die Stufe verändert den Preis nicht.</small></div>
+<div class="field" id="medicineField" hidden><label for="medicine">Katalogpaket von S. 44</label><select id="medicine"></select></div>
+<div class="field" id="conditionField" hidden><label for="condition">Bedingung für robuste Befestigung</label><select id="condition"><option>Regen</option><option>Salzsprühnebel</option><option>loser Staub und Sand</option></select></div>
+<div class="field" id="taskField" hidden><label for="task" id="taskLabel">Genau eine benannte Aufgabe</label><input id="task" maxlength="180" aria-describedby="taskHelp"><small id="taskHelp"></small></div>
+<div class="field"><label for="compare">Vergleich mit einem bestehenden Gegenstand</label><input id="compare" maxlength="180" placeholder="Optional: ähnlich wie …, aber …"></div>
+<div class="field"><label for="look">Aussehen und Herkunft</label><textarea id="look" maxlength="360" placeholder="Optional: Farbe, Werkstattzeichen oder Geschichte"></textarea><small>Freitext ändert keine Zahlen und fügt keine regeltechnischen Effekte hinzu.</small></div>
+</section>
+<section class="card" aria-labelledby="itemName"><p class="eyebrow" id="tagline"></p><h2 id="itemName"></h2><dl class="metrics" id="metrics"></dl><dl class="limits" id="details"></dl>
+<p class="note custom" id="flavour"></p><p class="note" id="exportHint"></p><div class="actions"><button type="button" class="btn primary" id="export">Karte als TXT speichern</button><button type="button" id="copy">Karte kopieren</button><button type="button" id="data">JSON speichern</button><button type="button" id="print">Drucken</button></div><p id="status" role="status"></p><div class="field" id="copyField" hidden><label for="copyText">Karte zum manuellen Kopieren</label><textarea id="copyText" rows="5" readonly></textarea></div></section></div>
+<noscript>Bitte aktiviere JavaScript, um die Werkstatt zu benutzen.</noscript>
+<footer><strong>Optionale Bauvorlagen:</strong> Nicht jede denkbare Kombination ist automatisch freigegeben. Neue Entwürfe müssen vor Einkauf oder Herstellung von der Spielleitung genehmigt werden. Grundregeln für Schaden, Schutz und Werkstatt bleiben unverändert. Eingaben bleiben in deinem Browser. Das JSON ist eine Werkstattkarte, kein Foundry-Import.</footer></main>
+<script>
+"use strict";
+const W = {
+ quick:["Schnellklinge",2,0,1,1,4,6,"Nur dieselbe Zone. Ziehen als Teil des Angriffs. Keine schweren Techniken."],
+ side:["Seitenklinge",4,2,1,1,6,8,"Nur dieselbe Zone."],
+ maul:["Ankerhammer",5,0,2,2,8,10,"Nur dieselbe Zone. Du darfst dich vorher nicht bewegt haben und verbrauchst deine Bewegung fürs Zuschlagen."],
+ reach:["Langschaft",6,0,2,2,6,8,"Dieselbe Zone oder eine offene Verbindung. Über eine Verbindung: −1 Schaden."],
+ bow:["Bogen",4,0,2,2,6,8,"Eine offene Verbindung; nicht in die eigene Zone. Kein Nachladen; nicht beim Klettern oder unter Wasser."],
+ hand:["Handkanone",4,0,1,1,8,6,"Eine offene Verbindung; nicht in die eigene Zone. Startet geladen; nach jedem Schuss mit einer Bewegung nachladen."],
+ long:["Langwaffe",8,0,2,2,8,10,"Eine offene Verbindung oder zwei freie Verbindungen mit −2 Zielen; nicht in die eigene Zone. Startet geladen; Nachladen kostet eine Aktion. Der Schuss verrät deinen Standort."]
+};
+const A = {
+ canvas:["Segeltuchpanzer",3,2,1,null,1,6,0,"Nur Rumpf; zählt als einziger Anzug."],
+ medium:["Mittlere Rüstung",7,1,2,null,2,8,-1,"Rumpf, beide Arme, beide Beine. Kein Kopfschutz."],
+ deep:["Tiefenpanzer",14,0,3,null,3,10,-2,"Alle sechs Zonen. −2 auf Schwimmen, Klettern und Heimlichkeit. Der Helm belegt den Zubehörplatz; ohne ihn entfällt nur der Kopfschutz, nicht die Abzüge."],
+ buckler:["Faustschild",4,0,1,1,null,6,null,"Aktion: Ein Verbündeter in deiner Zone erhält +2 Abwehr bis zu deinem nächsten Zug. Führt der Bonus zu einem Fehlschlag, verliert das Schild 1 Haltbarkeit. Bei höchstens 3 nur +1; bei 0 kein Bonus."],
+ tower:["Turmschild",6,0,2,2,null,6,null,"Mit einer Aktion aufstellen: Deckung gegen eine benannte Verbindung. Mit einer Aktion wieder aufnehmen."]
+};
+const T = {
+ permit:["Zugangswerkzeug",2,1,1,null,"Aktion in der eigenen Zone ermöglicht eine spezifische nichtmagische Probe, die mit bloßen Händen unmöglich wäre. Benenne Ansatz und Tätigkeit; normaler SG, kein eigener Bonus.","Beispiel: Mit Sinn einen rostigen Stift ziehen, ohne ihn zu verbiegen."],
+ observe:["Beobachtungswerkzeug",3,2,1,null,"Aktion beantwortet einmal pro Szene eine definierte örtliche, physische Frage. Deckt keine verborgenen Wesen auf, löst kein ganzes Rätsel und sagt keine Entscheidung voraus.","Beispiel: Welcher offene Abfluss zieht gerade Wasser ab?"],
+ route:["Routenwerkzeug",4,1,1,null,"Aktion und zwei feste Anker machen eine bestehende offene Verbindung für bis zu zwei Personen nutzbar. Keine freie Bewegung, keine Brücke über geschlossene Verbindungen. Hält bis zur nächsten Szene oder bis es entfernt oder zerstört wird.","Beispiel: Eine Leine zum Übersetzen zwischen zwei bereits erreichbaren Bootsstegen."],
+ consume:["Feldverbrauchsmittel",2,1,1,1,"Eine Aktion pro Dosis für einen unmittelbaren nichtmagischen Effekt in der eigenen Zone. Keine Heilung, kein neuer Zustand, keine Entfernung eines Kampfzustands. Verbrauchtes Paket neu kaufen oder herstellen.","Beispiel: Einen sichtbaren Strich hinterlassen, der bis zur nächsten Szene hält."],
+ medical:["Medizinpaket aus dem Katalog",0,0,0,null,"",""]
+};
+const M = {
+ travel:["Reiseset",2,1,1,"Aktion oder Behandlung: Verbündeten auf 4 LP retten (S. 23), stabilisieren, Grad II behandeln (S. 33) oder ein gewöhnliches Werkzeug für eine Szene improvisieren."],
+ wraps:["Saubere Verbände",2,1,2,"Aktion oder Behandlung: Pro Einsatz Blutung stoppen, stabilisieren oder Grad I behandeln (S. 33). Stellt keine LP wieder her."],
+ bitter:["Bittertrank",3,1,1,"Aktion: Eine wache Person in deiner Zone beendet Vergiftung; schützt nicht vor einer neuen Dosis."],
+ salve:["Salbendose",4,1,2,"Nach dem Kampf: Eine wache Person erhält 3 LP; pro Person höchstens eine Anwendung je Gefecht."],
+ splint:["Schiene",2,1,1,"Aktion: Für diese Szene entfällt die Bewegungseinschränkung einer Beinverletzung Grad II; Probeabzug und Grad bleiben."],
+ salt:["Salzampulle",3,1,1,"Reaktion: Wird ein Verbündeter in deiner Zone benommen, endet dieser Zustand. Kann keinen Gefallenen zurückholen."],
+ chest:["Feldkiste",8,2,3,"Aktion oder Behandlung: Pro Einsatz Rettung auf 4 LP (S. 23) oder Behandlung Grad III (S. 33). Die übliche Rettungsgrenze gilt."]
+};
+const O = {
+ retrieval:["Greifkopf",1,1,["side"],"Nach einem Treffer in derselben Zone: Bei mindestens 4 gewürfeltem Schaden 3 davon ausgeben, um einen unbeaufsichtigten handtellergroßen Gegenstand am Ziel in eine freie Hand zu nehmen. Ein Tausch pro Treffer."],
+ disruption:["Störwicklung",2,2,["side"],"Einmal pro Gefecht nach einem Treffer in derselben Zone: Bei mindestens 4 gewürfeltem Schaden 3 davon ausgeben, damit eine Person bis zum Beginn ihres nächsten Zuges keine Reaktionen nutzen kann. Wirkt nicht gegen Schiffe."],
+ rescue:["Rettungsschneide",1,1,["side"],"Eine Aktion ohne Angriff: Eine gewöhnliche Leine durchschneiden oder eine Person in deiner Zone aus einem gewöhnlichen Netz befreien. Nicht gegen Metall oder magische Fesseln."],
+ storm:["Sturmgurt",1,1,["canvas","medium"],"Einmal pro Reise als Reaktion eine erzwungene Bewegung gegen dich aufheben. Im sicheren Hafen auffrischen. Nur mit funktionierender Rüstung; immunisiert nicht gegen Fesseln."],
+ shock:["Stoßpolster",1,1,["canvas","medium"],"Einmal pro Szene den ersten verletzenden Sturz oder Zusammenstoß um 3 Schaden schwächen. Nur mit funktionierender Rüstung; verändert weder Waffenschaden noch Rüstungswert."],
+ pocket:["Sanitätstasche",2,1,["canvas"],"Einmal pro Gefecht bei Behandlung einer einwilligenden Person in deiner Zone ein verstautes medizinisches Hilfsmittel als Teil der Behandlung ziehen. Verbrauch, Proben und Patientengrenzen gelten weiterhin; kein kostenloses Set oder mehr Tragkraft."],
+ far:["Weitsicht",2,2,["observe"],"Dieselbe benannte Frage darf eine sichtbare Zone über eine freie Verbindung betreffen. Undurchsichtige Hindernisse und Rauch blockieren die Sicht."],
+ robust:["Robuste Befestigung",1,1,["permit","route"],"Die ausgewählte gewöhnliche Bedingung allein stört das ausgelegte Werkzeug nicht. Kein Schutz vor Zerstörung, kein Erlass einer Probe und keine Auffrischung des Szenenlimits."],
+ spare:["Ersatzdosis",1,2,["consume"],"Zwei einzeln verfolgte Dosen statt einer. Jede Dosis kostet ihre eigene Aktion; nicht wiederaufladbar."]
+};
+const kinds={weapon:["Waffenbaukasten",W],armour:["Rüstungsbaukasten",A],item:["Gegenstandsbaukasten",T]};
+const impact=[4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10];
+const $=id=>document.getElementById(id);
+let kind="weapon";
+function options(el,rows,selected){
+  el.replaceChildren(...rows.map(([key,label])=>new Option(label,key)));
+  if(rows.some(([key])=>key===selected)) el.value=selected;
+}
+const allowed=(key,frame)=>Object.entries(O).filter(([,o])=>o[3].includes(key)&&o[1]<=frame[2]);
+function reset(){
+  options($("frame"),Object.entries(kinds[kind][1]).map(([k,f])=>[k,f[0]]));
+  for (const id of ["name","compare","look","task"]) $(id).value="";
+  options($("option"),[["","Ohne Zusatzoption"]]); update();
+}
+function update(){
+  const key=$("frame").value, f=kinds[kind][1][key];
+  if(!f)return;
+  const prev=$("option").value;
+  options($("option"),[["","Ohne Zusatzoption"],...allowed(key,f).map(([k,o])=>[k,`${o[0]} · +${o[2]} Kr`])],prev);
+  const opt=$("option").value,o=O[opt], med=key==="medical", taskNeeded=kind==="item"&&!med;
+  $("levelField").hidden=kind!=="weapon";
+  $("medicineField").hidden=!med; $("taskField").hidden=!taskNeeded; $("conditionField").hidden=opt!=="robust";
+  $("budget").textContent=med?"Katalogpakete werden nicht verändert.":`${o?.[1]??0} von ${f[2]} Entwurfspunkten genutzt. Punkte sind kein Geld.`;
+  $("taskLabel").textContent=key==="observe"?"Eine örtliche, physische Frage":"Genau eine Aufgabe oder ein unmittelbar wirkender Effekt";
+  $("taskHelp").textContent=taskNeeded?f[6]:"";
+  const mp=med?M[$("medicine").value]:null;
+  const name=$("name").value.trim()||mp?.[0]||f[0], price=(mp?.[1]??f[1])+(o?.[2]??0), slots=mp?.[2]??f[3];
+  const metrics=[["Preis",`${price} Kr`],["Plätze",String(slots)]], details=[];
+  let wears=null, uses=null, hands=null, base=mp?.[4]??"", refs, result=null;
+  if(kind==="weapon"){
+    const lv=Number($("level").value), bonus=impact[lv-1], baseRoll=`1W${f[5]} + ${bonus}`; hands=f[4]; wears=f[6]; base=f[7];
+    metrics.push(["Schaden",baseRoll],["Hände",String(hands)],["Haltbarkeit",String(wears)]);
+    details.push(["Schaden & Verschleiß",`Rohschaden auf Stufe ${lv}. Bei halber Haltbarkeit oder weniger −1 Schaden; bei 0 ist kein Angriff möglich.`]);
+    if(key==="reach")details.push(["Über eine Verbindung",`1W${f[5]} + ${bonus-1}`]);
+    result={die:f[5],exampleLevel:lv,bonus}; refs="Grundregelwerk S. 17, 34, 41–42 und 58–61.";
+  }else if(kind==="armour"){
+    hands=f[4]; wears=f[6]; base=f[8];
+    metrics.push(["Haltbarkeit",String(wears)]);
+    if(f[5]!=null){
+      metrics.push(["Rüstung",String(f[5])],["Abwehr",f[7]===0?"±0":`−${-f[7]}`]);
+      details.push(["Schutzwurf","Bei gedecktem Treffer mit mindestens 2 körperlichem Schaden und positivem Rüstungswert: W6. 1 = RW −1, 2–5 = RW, 6 = RW +1. Blockade: mindestens 0, höchstens halber körperlicher Schaden (abrunden). Blockiert die Rüstung etwas, verliert sie 1 Haltbarkeit. Halb oder weniger: −1 RW. Null: kein Schutz, keine Anzugoption. Angezogene kaputte Rüstung behält ihre Bewegungsabzüge."]);
+      details.push(["Katalogausnahmen","Die spezielle flache Blockade der Lamellenweste gilt nur für die gedruckte Lamellenweste, nicht automatisch für mittlere Entwürfe. Für Schnellspiel kann die Runde vorab den Schutz ohne Würfel wählen. Trefferzone, Blockadegrenze und Verschleiß bleiben gleich (S. 30)."]);
+      result={armourRating:f[5],guardModifier:f[7]};
+    }else metrics.push(["Hände",String(hands)]);
+    refs="Grundregelwerk S. 30, 34 und 43.";
+  }else{
+    uses=mp?.[3]??(key==="consume"?(opt==="spare"?2:1):null);
+    if(uses!=null)metrics.push(["Einsätze",String(uses)]);
+    base=mp?.[4]??f[5]; refs=med?"Grundregelwerk S. 23, 33 und 44.":"Optionale Werkstattvorlagen; Standardproben und Herstellung nach Grundregelwerk.";
+  }
+  details.unshift(["Einsatz & Grenzen",base]);
+  if(o)details.push([o[0],o[4]+(opt==="robust"?` Gewählt: ${$("condition").value}.`:"")]);
+  if(taskNeeded)details.push(["Benannte Aufgabe", $("task").value.trim()||"Noch nicht festgelegt."]);
+  const isSmall=price<=8;
+  const recipe=isSmall?`Genehmigte Bauvorlage, trockener Platz, passende Werkzeuge, eine Arbeitsperiode und ${Math.ceil(price/2)} Einheiten Schrott. Sinn 13, bei wirklich schwerer Arbeit Tatkraft 13; höchstens ein zutreffender Beruf oder Helfer (+2). Knapp verfehlt: 1 Schrott zusätzlich zum Fertigstellen. Deutlich verfehlt: Projekt behalten, 1 Schrott verlieren und erst nach Ersatz in der nächsten Arbeitsperiode erneut versuchen.`:"Zum Listenpreis in Auftrag geben oder nur nach einem ausdrücklich passenden gedruckten Rezept herstellen.";
+  details.push(["Herstellung",recipe],["Wiederverkauf",uses!=null?`Unbenutzt und intakt: bis ${Math.floor(price/2)} Kr; benutzt: 0 Kr. Nie mehr als der übliche Preis des Käufers.`:`Intakt: bis ${Math.floor(price/2)} Kr, nie mehr als der übliche Preis des Käufers.`]);
+  const compare=$("compare").value.trim(); if(compare)details.push(["Vergleich",compare]);
+  details.push(["Regelverweis",refs+" Herstellung: S. 51."]);
+  $("itemName").textContent=name; $("tagline").textContent=med?"Kataloggegenstand · Werte unverändert":kinds[kind][0]+" · optionaler Entwurf";
+  const mk=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
+  $("metrics").replaceChildren(...metrics.map(([dt,dd])=>{const box=document.createElement("div");box.append(mk("dt",dt),mk("dd",dd));return box}));
+  $("details").replaceChildren(...details.flatMap(([dt,dd])=>[mk("dt",dt),mk("dd",dd)]));
+  const flavour=$("look").value.trim(); $("flavour").textContent=flavour;
+  const valid=!taskNeeded||!!$("task").value.trim();
+  for(const id of ["export","copy","data","print"])$(id).disabled=!valid;
+  $("exportHint").textContent=valid?"":"Benenne erst die spezifische Aufgabe, um die Karte zu speichern.";
+  $("copyField").hidden=true;
+  return {valid,card:{format:"kanoria-workshop-card-v1",optionalDesign:!med,kind,frame:med?$("medicine").value:key,name,priceCrowns:price,slots,hands,wear:wears,uses,option:opt||null,condition:opt==="robust"?$("condition").value:null,result,metrics,details,flavour}};
+}
+function plain(card){
+  return [card.name,card.optionalDesign?"Optionaler Entwurf · Spielleitung genehmigt die Bauvorlage":"Kataloggegenstand · Werte unverändert","",...card.metrics.map(([k,v])=>k+": "+v),"",...card.details.map(([k,v])=>k+": "+v),...(card.flavour?["","Aussehen: "+card.flavour]:[])].join("\n");
+}
+async function copyCard(){
+  const {valid,card}=update();
+  if(!valid)return;
+  const value=plain(card);
+  try{
+    await navigator.clipboard.writeText(value);
+    $("status").textContent="Karte mit Preis kopiert.";
+  }catch{
+    $("copyField").hidden=false;
+    $("copyText").value=value;
+    $("copyText").focus();
+    $("copyText").select();
+    $("status").textContent="Karte markiert. Du kannst sie mit Strg+C oder ⌘C kopieren.";
+  }
+}
+function download(json){
+  const {valid,card}=update();
+  if(!valid)return;
+  const contents=json?JSON.stringify(card,null,2):plain(card);
+  const url=URL.createObjectURL(new Blob([contents],{type:json?"application/json":"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="kanoria-werkstatt-"+(card.name.toLowerCase().replace(/[^a-z0-9äöüß]+/gi,"-").replace(/^-|-$/g,"")||"karte")+(json?".json":".txt");link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  $("status").textContent="Download gestartet.";
+}
+const hashes={weapon:"waffen",armour:"ruestung",item:"items"};
+const drafts={};
+const stateIds=["frame","name","option","level","medicine","condition","task","compare","look"];
+function selectKind(target){
+  if(target===kind)return;
+  drafts[kind]=Object.fromEntries(stateIds.map(id=>[id,$(id).value]));
+  kind=target;
+  for(const b of document.querySelectorAll("[data-kind]"))b.setAttribute("aria-pressed",b.dataset.kind===kind);
+  $("status").textContent="";
+  reset();
+  if(drafts[kind]){
+    for(const id of stateIds)if(id!=="option")$(id).value=drafts[kind][id];
+    update();
+    $( "option").value=drafts[kind].option;
+    update();
+  }
+}
+function selectHash(){
+  const target=Object.keys(hashes).find(k=>hashes[k]===location.hash.slice(1));
+  if(target)selectKind(target);
+}
+for(const button of document.querySelectorAll("[data-kind]"))button.addEventListener("click",()=>{
+  const target=button.dataset.kind;
+  selectKind(target);
+  location.hash=hashes[target];
+});
+window.addEventListener("hashchange",selectHash);
+for(const el of document.querySelectorAll("#setup input, #setup textarea"))el.addEventListener("input",update);
+for(const el of document.querySelectorAll("#setup select"))el.addEventListener("change",update);
+$("copy").addEventListener("click",copyCard); $("export").addEventListener("click",()=>download(false)); $("data").addEventListener("click",()=>download(true)); $("print").addEventListener("click",()=>window.print());
+options($("level"),impact.map((_,i)=>[String(i+1),String(i+1)]));
+options($("medicine"),Object.entries(M).map(([k,m])=>[k,m[0]]));reset(); selectHash();
+</script></body></html>
