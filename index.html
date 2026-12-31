@@ -25,7 +25,7 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 <progress id="progress" max="5" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
 <details id="portrait-repair" class="pdf-editor">
  <summary>Porträt in vorhandener Kanoria-PDF ändern</summary>
- <p class="lead">Wähle deinen bereits ausgefüllten, zweiseitigen Kanoria-Originalbogen. Dein Bild wird proportional zugeschnitten und an das quadratische Feld angepasst. Alle anderen Formularwerte und die Originaldatei bleiben unverändert.</p>
+ <p class="lead">Wähle deinen bereits ausgefüllten, zweiseitigen Kanoria-Originalbogen. Dein Bild wird proportional zugeschnitten und an das quadratische Feld angepasst. Bei älteren Bögen wird der Name auf Seite 2 ausgeblendet. Ist Seite 1 noch leer, übernimmt sie den vorhandenen Namen. Alle übrigen Formularwerte und die Originaldatei bleiben unverändert.</p>
  <label for="repair-input-pdf"><span>Ausfüllbare Kanoria-PDF</span><input id="repair-input-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="repair-help"></label>
  <label for="repair-input-image"><span>Neues Porträt</span><input id="repair-input-image" type="file" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" aria-describedby="repair-help"></label>
  <p id="repair-help">Nur lokal: PDF bis 12 MB; JPG, PNG oder WebP bis 8 MB. Die Seite schickt deine Dateien nirgendwohin.</p>
@@ -327,7 +327,7 @@ function read(){for(const field of pane.querySelectorAll("input[name], select[na
 const pdfDraft={};
 function basePdfValues(build){
  const c=buildPreview(build),s=c.system,a=s.approaches, canvas=build.pack==="lock";
- const values={name:c.name,nameRecord:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:s.trade,homePort:c.record.homePort,rival:c.record.rival,
+ const values={name:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:s.trade,homePort:c.record.homePort,rival:c.record.rival,
  drive:plus(a.drive),sense:plus(a.sense),voice:plus(a.voice),aim:plus(c.stats.aim),guard:c.stats.guard,impact:plus(c.stats.impact),hp:c.stats.current,hpMax:c.stats.max,pulse:s.pulse,crowns:s.crowns,
  roleEdge:ROLE_EDGES[s.role],memory:MEMORIES[s.origin]+" — +2 once per voyage on a fitting approach check, instead of help or trade.",
  weapon:WEAPONS[s.weapon].name,weaponReach:c.impact.range,weaponEffect:(c.impact.die?"1d"+c.impact.die:"No damage")+(c.impact.restrictions?" · "+c.impact.restrictions:""),
@@ -356,7 +356,6 @@ const pdfFieldGroups=[
   ["talent6","Stufe 6: Pfad / Talent (noch nicht freigeschaltet)",98],["talent11","Stufe 11: Pfad / Talent (noch nicht freigeschaltet)",98],["talent16","Stufe 16: Pfad / Talent (noch nicht freigeschaltet)",98],
   ["keepsake","Andenken oder Bindung zur Crew",160],["promise","Versprechen oder bezahlter Preis",160]]],
  ["Trefferzonen und Wunden",[
-  ["nameRecord","Name auf Seite 2",60],
   ...locations.flatMap(([k,unit])=>[[`wound.${k}.ar`,unit+" · Rüstungswert",4],[`wound.${k}.grade`,unit+" · Wundgrad (0–III)",4],[`wound.${k}.stable`,unit+" · stabilisiert",0],[`wound.${k}.notes`,unit+" · Folgen und Notizen",57]])]],
  ["Rüstung und Widerstände",[
   ["armor","Rüstung",36],["armorWear","Rüstung · Haltbarkeit aktuell / max.",13],["shield","Schild",32],["shieldWear","Schild · Haltbarkeit aktuell / max.",13],["accessory","Accessoire",42],["resistances","Resistenzen · Typ / Stärke / Grenze",72]]],

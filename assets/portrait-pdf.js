@@ -49,9 +49,58 @@ function dropUnreachablePdfObjects(pdf){
   Object.values(ctx.trailerInfo).forEach(visit);
   for(const [ref] of ctx.enumerateIndirectObjects())if(!reachable.has(String(ref)))ctx.delete(ref);
 }
+async function normalizeKanoriaName(pdf){
+  const {PDFName,PDFRef,PDFArray,PDFRawStream,PDFHexString,AnnotationFlags,StandardFonts,decodePDFRawStream,rgb}=globalThis.PDFLib;
+  const page=pdf.getPage(1),form=pdf.getForm(),name=form.getTextField("name"),alias=form.getTextField("nameRecord");
+  const marker=PDFName.of("KanoriaSingleVisibleName"),ctx=pdf.context;
+  const primary=name.getText()??"",legacy=alias.getText()??"";
+  if(!primary.trim()&&legacy.trim()){
+    // Old sheets sometimes had a name entered only on page 2. Carry it over
+    // without modifying other values or replacing a populated primary name.
+    const font=await pdf.embedFont(StandardFonts.Helvetica);
+    const mapped=new Set(font.getCharacterSet()),full=legacy.slice(0,name.getMaxLength()??legacy.length);
+    const display=Array.from(full).map(ch=>mapped.has(ch.codePointAt(0))?ch:(ch.normalize("NFKD").replace(/\p{M}/gu,"").split("").filter(c=>mapped.has(c.codePointAt(0))).join("")||"?")).join("");
+    name.setText(display);name.updateAppearances(font);
+    if(full!==display)name.acroField.setValue(PDFHexString.fromText(full));
+  }
+  const visible=name.getText()??"";
+  // Retain the technical alias for legacy data/API compatibility only.
+  if((alias.getText()??"")!==visible)alias.acroField.setValue(PDFHexString.fromText(visible));
+  for(const w of alias.acroField.getWidgets()){
+    w.setFlag(AnnotationFlags.Hidden);
+    w.clearFlag(AnnotationFlags.Print);
+    w.setFlag(AnnotationFlags.NoView);
+  }
+  if(page.node.get(marker))return;
+  const raw=page.node.get(PDFName.of("Contents")),arr=page.node.Contents();
+  const refs=arr instanceof PDFArray?arr.asArray():[raw];
+  let removedText=false,removedRule=false;
+  // Match only the two exact ReportLab instructions for the second physical
+  // page's duplicated label and its static underline. Stream contents are
+  // decoded and encoded byte-for-byte, not transcoded as Unicode.
+  const text=/\bBT 1 0 0 1 40 712\.8898 Tm \/F2\+0 8\.4 Tf 10\.08 TL \(Character name\) Tj T\* ET/g;
+  const line=/\bn 123 707\.8898 m 357 707\.8898 l S/g;
+  for(const ref of refs){
+    if(!(ref instanceof PDFRef))continue;
+    const stream=ctx.lookup(ref);if(!(stream instanceof PDFRawStream))continue;
+    let bytes;
+    try{bytes=decodePDFRawStream(stream).decode();}catch{continue;}
+    let source="";
+    for(let i=0;i<bytes.length;i+=16384)source+=String.fromCharCode(...bytes.subarray(i,i+16384));
+    const updated=source.replace(text,()=>{removedText=true;return "";}).replace(line,()=>{removedRule=true;return "";});
+    if(updated!==source)ctx.assign(ref,ctx.flateStream(Uint8Array.from(updated,ch=>ch.charCodeAt(0))));
+  }
+  // Optimizing an already-saved PDF may rewrite its internal drawing syntax.
+  // In that case hide the two tiny legacy elements by coordinates rather than
+  // attempting a risky guess at its other content.
+  if(!removedText)page.drawRectangle({x:39,y:page.getHeight()-132.2,width:65.7,height:10.4,color:rgb(1,1,1)});
+  if(!removedRule)page.drawRectangle({x:122.3,y:page.getHeight()-134.7,width:235.4,height:1.55,color:rgb(1,1,1)});
+  page.node.set(marker,ctx.obj(true));
+}
 globalThis.addKanoriaPortrait = async function(pdf, jpeg){
   const {PDFName,PDFString,StandardFonts}=globalThis.PDFLib;
   const form=pdf.getForm(), page=pdf.getPage(0), name=PDFName.of;
+  await normalizeKanoriaName(pdf);
   decorateKanoriaEdges(pdf);
   const borderWidth=.7;
   // pdf-lib includes its border by extending the widget left and down.

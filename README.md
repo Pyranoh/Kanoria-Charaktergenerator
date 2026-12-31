@@ -27,3 +27,5 @@ Jede Vorlage zeigt den Preis in KR; Textkarte und Werkstatt-JSON enthalten dense
 Klicke in Adobe Acrobat Desktop oder in einer kompatiblen PDF-Anwendung auf das Porträtfeld oben auf Seite 1 und wähle eine lokale Bilddatei. Browser-Vorschauen zeigen das vorhandene Porträt, unterstützen die Bildauswahl aber meist nicht. In diesem Fall ersetze das Bild im Generator und exportiere erneut.
 
 **Ohne Acrobat:** Direkt im Generator „Porträt in vorhandener Kanoria-PDF ändern“ öffnen, den gespeicherten Formularbogen und das neue Bild wählen. Das Bild wird proportional mittig zugeschnitten und füllt das quadratische Feld; manuelle Größenkorrekturen entfallen. Die anderen Formularwerte bleiben erhalten. Auch das Entfernen eines vorhandenen Porträts ist möglich. Druckkopien ohne Formularfelder oder fremde PDFs sind nicht kompatibel.
+
+Der Figurenname wird nur auf Seite 1 gezeigt und im Generator nur einmal bearbeitet. Beim Ändern eines älteren PDF-Bogens bleibt der vorhandene Hauptname erhalten; fehlt er, wird der Name aus dem früheren zweiten Feld übernommen.
