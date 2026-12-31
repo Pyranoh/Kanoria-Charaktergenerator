@@ -23,7 +23,7 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 .portrait-card{display:flex;align-items:flex-start;gap:.9rem;margin:1.2rem 0;padding:.85rem;border:1px solid var(--edge);border-radius:.5rem}.portrait-preview{flex:0 0 80px;height:80px;border:1px solid var(--edge);border-radius:.35rem;overflow:hidden;text-align:center;display:grid;place-items:center;color:var(--brass);font-size:2rem}.portrait-preview img{display:block;width:100%;height:100%;object-fit:cover}.portrait-options{flex:1;min-width:0}.portrait-options label{display:block;font-weight:650;margin:0 0 .45rem}.portrait-options input{max-width:100%;width:100%;padding:.4rem;font-size:.9rem}.portrait-options p{font-size:.83rem;color:var(--muted);margin:.55rem 0}.portrait-remove{min-height:44px}.portrait-pdf-info{margin-bottom:0!important}@media(max-width:440px){.portrait-card{display:block}.portrait-preview{width:64px;height:64px;margin-bottom:.7rem}}@media print{#portrait-repair{display:none}.portrait-options{display:none}.portrait-card:has(.portrait-preview span){display:none}}
 .magic-entry,.magic-summary{border:1px solid var(--edge);background:#173137;border-radius:.5rem;padding:.7rem .85rem;margin:.5rem 0}.magic-entry h3{font-size:1.04rem}.magic-entry p:last-child{margin-bottom:0}.magic-meta{color:var(--muted);font-size:.86rem}.magic-summary .magic-entry{background:transparent}@media print{.magic-entry,.magic-summary{color:#102027;background:#fff}.magic-meta{color:#102027}}
 </style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
-<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html" aria-current="page">Charakter</a><a href="werkstatt.html#waffen">Waffen</a><a href="werkstatt.html#ruestung">Rüstung</a><a href="werkstatt.html#kleidung">Kleidung</a><a href="werkstatt.html#items">Gegenstände</a></div>
+<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html" aria-current="page">Charakter</a><a href="werkstatt.html#waffen">Waffen</a><a href="werkstatt.html#ruestung">Rüstung</a><a href="werkstatt.html#kleidung">Kleidung</a><a href="werkstatt.html#items">Gegenstände</a><a href="zauberwerkstatt.html">Zauberwerkstatt</a></div>
 <progress id="progress" max="6" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
 <details id="portrait-repair" class="pdf-editor">
  <summary>Porträt in vorhandener Kanoria-PDF ändern</summary>
@@ -41,7 +41,7 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 <script src="./assets/pdf-lib.bundle.js" defer></script>
 <script src="./assets/sailor-record.js" defer></script>
 <script src="./assets/portrait-pdf.js?v=1.5.1" defer></script>
-<script src="./assets/mana-l1.js" defer></script>
+<script src="./assets/mana-l1.js?v=1.6.0" defer></script>
 <script src="./assets/career-reference.js?v=1.5.1" defer></script>
 <script src="./assets/career-pdf.js?v=1.5.1" defer></script>
 <script src="./assets/mana-sheet.js" defer></script>
@@ -310,6 +310,7 @@ function sync(){
  const weapon=pane.querySelector('[name="weapon"]');
  if(weapon)weapon.disabled=pane.querySelector('[name="pack"]').value!=="basic";
 }
+const atlasSuggestion=new URLSearchParams(location.search).get("atlas");
 const manaRows=()=>Array.isArray(globalThis.KANORIA_MANA_L1)?globalThis.KANORIA_MANA_L1:[];
 function spellTiming(spell){return ({Action:"Aktion",Reaction:"Reaktion",Work:"Arbeitsphase"})[spell.timing]??spell.timing;}
 function spellPrice(spell){return spell.cost;}
@@ -323,18 +324,21 @@ function verifyMagic(build){
 function optionsMana(key,label,selected){
  const grouped=new Map();
  for(const x of manaRows()){
-  const arr=grouped.get(x.school)??[];arr.push(x);grouped.set(x.school,arr);
+  const category=x.schoolDe??x.school;const arr=grouped.get(category)??[];arr.push(x);grouped.set(category,arr);
  }
  const rows=[...grouped].sort(([a],[b])=>a.localeCompare(b,"de"));
  return `<label>${esc(label)}<select name="${key}"><option value="">Formel aus dem Atlas wählen</option>
- ${rows.map(([group,arr])=>`<optgroup label="${esc(group)}">${arr.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}"${x.id===selected?" selected":""}>${esc(x.name)} · ${esc(spellTiming(x))}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
+ ${rows.map(([group,arr])=>`<optgroup label="${esc(group)}">${arr.slice().sort((a,b)=>(a.nameDe??a.name).localeCompare(b.nameDe??b.name)).map(x=>`<option value="${esc(x.id)}"${x.id===selected?" selected":""}>${esc(x.nameDe??x.name)} · ${esc(spellTiming(x))}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
 }
 function manaReadout(spells, detailed=false){
- return spells.map(x=>`<article class="magic-entry"><h3>${esc(x.name)}</h3><p class="magic-meta">${esc(x.school)} · ${esc(spellTiming(x))} · ${esc(spellPrice(x))} · ${esc(x.id)}</p>${detailed?`<p>Probe: ${esc(x.roll)} · Reichweite: ${esc(x.range)}. Die genaue Wirkung steht im Zauberatlas.</p>`:""}</article>`).join("");
+ return spells.map(x=>`<article class="magic-entry"><h3>${esc(x.nameDe??x.name)}</h3><p class="magic-meta">${esc(x.schoolDe??x.school)} · ${esc(spellTiming(x))} · ${esc(spellPrice(x))} · ${esc(x.id)}</p>${detailed?`<p>Probe: ${esc(x.roll)} · Reichweite: ${esc(x.range)}. Die genaue Wirkung steht im Zauberatlas.</p>`:""}</article>`).join("");
 }
 function magicEditor(){
  const ready=manaRows().length>1;
+ const suggestion=manaRows().find(x=>x.id===atlasSuggestion&&x.level===1);
  return `<p class="lead">Magie ist eine optionale Regel für eure Runde. Ohne diese Option bleibt dein Startbogen unverändert.</p>
+ <p><a href="zauberwerkstatt.html">Zauberatlas und Zauberwerkstatt öffnen</a>. Eigene Entwürfe werden nicht automatisch übernommen.</p>
+ ${suggestion?`<p id="atlas-suggestion"><strong>Atlas-Vorschlag:</strong> ${esc(suggestion.nameDe??suggestion.name)} · ${esc(suggestion.id)}. Erst bei erlaubter Magie kannst du ihn bewusst in eine leere Auswahl übernehmen. <button id="accept-atlas" type="button">Atlas-Vorschlag übernehmen</button></p>`:""}
  ${select("magicOption","Magie für diese Figur",[["off","Ohne Magie"],...(ready?[["on","Mit Magie und Mana"]]:[])],state.magicOption??"off")}
  ${ready?"":'<p role="status">Die Zauberatlas-Daten konnten nicht geladen werden.</p>'}
  <div id="magic-options" ${state.magicOption==="on"?"":"hidden"}>
@@ -357,6 +361,9 @@ function syncMagic(){
    const s=match(option.value), t=match(other.value);
    option.disabled=!!s&&!!t&&option.value!==self.value&&(s.id===t.id||!!s.family&&s.family===t.family);
  }
+ const suggestion=match(atlasSuggestion), add=pane.querySelector("#accept-atlas"), slot=!a.value?a:!b.value?b:null;
+ const alternative=slot===a?match(b.value):slot===b?match(a.value):null;
+ if(add)add.disabled=!on||!suggestion||!slot||!!alternative&&(alternative.id===suggestion.id||!!suggestion.family&&suggestion.family===alternative.family);
  options.querySelector("#magic-preview").innerHTML=on?manaReadout([match(a.value),match(b.value)].filter(Boolean),true):"";
 }
 function magicSummary(build){
@@ -605,6 +612,14 @@ pane.addEventListener("change",event=>{
  }else{sync();syncMagic();}
 });
 pane.addEventListener("click",event=>{
+ const add=event.target.closest("#accept-atlas");
+ if(add){
+  if(add.disabled||pane.querySelector('[name="magicOption"]').value!=="on")return;
+  const a=pane.querySelector('[name="spellA"]'),b=pane.querySelector('[name="spellB"]');
+  const slot=!a.value?a:!b.value?b:null;
+  if(slot&&[...slot.options].some(o=>o.value===atlasSuggestion&&!o.disabled)){slot.value=atlasSuggestion;syncMagic();slot.focus();}
+  return;
+ }
  if(!event.target.closest("[data-remove-portrait]"))return;
  portraitRevision++;portrait=null;portraitPending=false;refreshPortrait();syncPortraitStatus();
  pane.querySelector("#portrait-image")?.focus();

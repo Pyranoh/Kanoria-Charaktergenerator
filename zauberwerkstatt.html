@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zauberwerkstatt · Tides of Kanoria</title>
+<link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"><link rel="stylesheet" href="assets/spell-workshop.css?v=1.6.0">
+<script defer src="assets/spell-draft-rules.js?v=1.6.0"></script><script defer src="assets/spell-atlas.js?v=1.6.0"></script><script defer src="assets/spell-workshop.js?v=1.6.0"></script></head>
+<body class="kanoria-art spell-workshop">
+<a class="skip" href="#spell-main" data-t="skip">Zum Inhalt</a>
+<main id="spell-main">
+<header class="spell-hero"><p class="eyebrow">Tides of Kanoria · <span data-t="optional">Optionale Magie</span></p><h1 data-t="title">Zauberwerkstatt</h1><p data-t="subtitle">Entwirf eine Formel oder finde einen geprüften Atlas-Eintrag.</p></header>
+<nav class="spell-nav" aria-label="Kanoria">
+<a href="index.html" data-t="character">Charaktergenerator</a><a href="werkstatt.html" data-t="gear">Ausrüstung</a>
+<a href="#builder" data-t="draft">Eigener Entwurf</a><a href="#atlas" data-t="atlas">Zauberatlas</a>
+<button id="lang" type="button" lang="en">English</button>
+</nav>
+<noscript><p>Diese Werkstatt benötigt JavaScript. This workshop requires JavaScript.</p></noscript>
+<section class="spell-panel" id="builder" aria-labelledby="builder-title">
+<h2 id="builder-title" data-t="draft">Eigener Entwurf</h2>
+<p class="notice" data-t="warning">Entwürfe sind keine offiziellen Formeln. Die Spielleitung prüft sie vor dem Einsatz. Ein Export lernt oder bereitet keinen Zauber vor.</p>
+<div class="spell-actions"><button type="button" data-preset="attack" data-t="presetAttack">Vorlage: Glutfunke</button><button type="button" data-preset="ward" data-t="presetWard">Vorlage: Warnband</button><button type="button" data-preset="ritual" data-t="presetRitual">Vorlage: Werkspur</button></div>
+<form id="builder-form">
+<div class="spell-grid">
+<label><span data-t="name">Name</span><input name="name" required minlength="2" maxlength="70"></label>
+<label><span data-t="tier">Mindeststufe</span><select name="minimumLevel"><option value="1">I · 1</option><option value="6">II · 6</option><option value="11">III · 11</option><option value="16">IV · 16</option></select></label>
+<label><span data-t="timing">Zeitbedarf</span><select name="timing"><option value="action" data-t="action">Aktion</option><option value="reaction" data-t="reaction">Reaktion</option><option value="work" data-t="work">Arbeitsphase (Ritual)</option></select></label>
+<label><span data-t="kind">Wirkungstyp</span><select name="kind"><option value="utility" data-t="utility">Alltag</option><option value="ward" data-t="ward">Schutzzeichen</option><option value="damage" data-t="damage">Schaden</option><option value="heal" data-t="heal">Heilung</option></select></label>
+<label><span data-t="check">Wurf</span><select name="check"><option value="sense" data-t="sense">Gespür 13</option><option value="automatic" data-t="automatic">Automatisch</option><option value="aim" data-t="aim">Angriff gegen Verteidigung</option><option value="drive" data-t="drive">Tatkraft 13</option><option value="voice" data-t="voice">Stimme 13</option></select></label>
+<label><span data-t="range">Reichweite</span><select name="range"><option value="same-zone" data-t="sameZone">Dieselbe Zone</option><option value="one-open-link" data-t="oneLink">Eine offene Verbindung</option></select></label>
+<label><span data-t="duration">Dauer</span><select name="renewal"><option value="instant" data-t="instant">Sofort</option><option value="next-turn" data-t="nextTurn">Bis zu deinem nächsten Zug</option><option value="clash-end" data-t="clashEnd">Bis zum Gefechtsende</option></select></label>
+<label id="die-field" hidden><span data-t="die">Würfel</span><select name="damageDie"><option value="4" data-t="d4">1W4</option><option value="6" data-t="d6">1W6</option></select></label>
+<label id="type-field" hidden><span data-t="damageType">Schadensart</span><select name="damageType"><option value="fire" data-t="fire">Feuer</option><option value="cold" data-t="cold">Kälte</option><option value="lightning" data-t="lightning">Blitz</option><option value="sonic" data-t="sonic">Schall</option><option value="physical" data-t="physical">Körperlich</option></select></label>
+</div>
+<label id="trigger-field" hidden><span data-t="trigger">Genauer Auslöser</span><input name="trigger" maxlength="130"></label>
+<label><span data-t="effect">Beschreibung und klare Grenze</span><textarea name="effect" required minlength="10" maxlength="360" rows="4" aria-describedby="effect-help"></textarea></label>
+<p id="effect-help" data-t="effectHelp">Eine Wirkung, ein sichtbares Ziel. Beschreibe, was geschieht und was nicht. Kein zusätzlicher Zahlenbonus, kein zweiter Effekt.</p>
+<div class="spell-actions"><button type="submit" data-t="preview">Entwurf prüfen</button><button type="button" id="export" disabled data-t="export">Entwurf als JSON</button></div>
+<p id="draft-status" class="spell-live" role="status" aria-live="polite"></p>
+<article id="draft-card" class="spell-entry" hidden></article>
+</form>
+<details><summary data-t="rules">Regelgrenzen · Z1–Z3</summary><ul id="rules-list"></ul></details>
+</section>
+<section class="spell-panel" id="atlas" aria-labelledby="atlas-title">
+<h2 id="atlas-title" data-t="atlas">Zauberatlas</h2>
+<p data-t="atlasIntro">400 Formeln. Die Originaldaten sind von Entwürfen getrennt; die Auswahl ändert keine Figur.</p>
+<div class="spell-grid atlas-controls">
+<label><span data-t="search">Suchen</span><input id="search" type="search" maxlength="160" autocomplete="off"></label>
+<label><span data-t="school">Tradition</span><select id="school"></select></label>
+<label><span data-t="tier">Mindeststufe</span><select id="level"><option value="" data-t="all">Alle</option><option>1</option><option>6</option><option>11</option><option>16</option></select></label>
+<label><span data-t="timing">Zeitbedarf</span><select id="timing-filter"><option value="" data-t="all">Alle</option><option value="Action" data-t="action">Aktion</option><option value="Reaction" data-t="reaction">Reaktion</option><option value="Work period" data-t="work">Arbeitsphase</option></select></label>
+</div>
+<p class="spell-live" id="atlas-count" role="status" aria-live="polite"></p>
+<ul id="results" class="spell-results"></ul>
+<div class="spell-actions"><button type="button" id="more" data-t="more">Mehr anzeigen</button></div>
+</section>
+<footer><p data-t="footer">Läuft lokal ohne Anmeldung. Keine Eingaben werden übertragen. Regelgrundlage: Tides of Kanoria, Z1–Z3; Zauberatlas, 400 Formeln.</p></footer>
+</main></body></html>
