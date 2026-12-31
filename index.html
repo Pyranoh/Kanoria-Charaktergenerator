@@ -20,12 +20,13 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 @media(max-width:520px){label{grid-template-columns:1fr;gap:.2em}button.primary{margin-inline-start:0}}
 @media print{body,main{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer{color:black}nav,progress{display:none}}
 .portrait-card{display:flex;align-items:flex-start;gap:.9rem;margin:1.2rem 0;padding:.85rem;border:1px solid var(--edge);border-radius:.5rem}.portrait-preview{flex:0 0 80px;height:80px;border:1px solid var(--edge);border-radius:.35rem;overflow:hidden;text-align:center;display:grid;place-items:center;color:var(--brass);font-size:2rem}.portrait-preview img{display:block;width:100%;height:100%;object-fit:cover}.portrait-options{flex:1;min-width:0}.portrait-options label{display:block;font-weight:650;margin:0 0 .45rem}.portrait-options input{max-width:100%;width:100%;padding:.4rem;font-size:.9rem}.portrait-options p{font-size:.83rem;color:var(--muted);margin:.55rem 0}.portrait-remove{min-height:44px}.portrait-pdf-info{margin-bottom:0!important}@media(max-width:440px){.portrait-card{display:block}.portrait-preview{width:64px;height:64px;margin-bottom:.7rem}}@media print{#portrait-repair{display:none}.portrait-options{display:none}.portrait-card:has(.portrait-preview span){display:none}}
+.magic-entry,.magic-summary{border:1px solid var(--edge);background:#173137;border-radius:.5rem;padding:.7rem .85rem;margin:.5rem 0}.magic-entry h3{font-size:1.04rem}.magic-entry p:last-child{margin-bottom:0}.magic-meta{color:var(--muted);font-size:.86rem}.magic-summary .magic-entry{background:transparent}@media print{.magic-entry,.magic-summary{color:#102027;background:#fff}.magic-meta{color:#102027}}
 </style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
 <body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html" aria-current="page">Charakter</a><a href="werkstatt.html#waffen">Waffen</a><a href="werkstatt.html#ruestung">Rüstung</a><a href="werkstatt.html#kleidung">Kleidung</a><a href="werkstatt.html#items">Gegenstände</a></div>
-<progress id="progress" max="5" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
+<progress id="progress" max="6" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
 <details id="portrait-repair" class="pdf-editor">
  <summary>Porträt in vorhandener Kanoria-PDF ändern</summary>
- <p class="lead">Wähle deinen bereits ausgefüllten, zweiseitigen Kanoria-Originalbogen. Dein Bild wird proportional zugeschnitten und an das quadratische Feld angepasst. Bei älteren Bögen wird der Name auf Seite 2 ausgeblendet. Ist Seite 1 noch leer, übernimmt sie den vorhandenen Namen. Alle übrigen Formularwerte und die Originaldatei bleiben unverändert.</p>
+ <p class="lead">Wähle deinen bereits ausgefüllten Kanoria-Originalbogen mit oder ohne Zauberprotokoll. Dein Bild wird proportional zugeschnitten und an das quadratische Feld angepasst. Bei älteren Bögen wird der Name auf Seite 2 ausgeblendet. Ist Seite 1 noch leer, übernimmt sie den vorhandenen Namen. Alle übrigen Formularwerte und die Originaldatei bleiben unverändert.</p>
  <label for="repair-input-pdf"><span>Ausfüllbare Kanoria-PDF</span><input id="repair-input-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="repair-help"></label>
  <label for="repair-input-image"><span>Neues Porträt</span><input id="repair-input-image" type="file" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" aria-describedby="repair-help"></label>
  <p id="repair-help">Nur lokal: PDF bis 12 MB; JPG, PNG oder WebP bis 8 MB. Die Seite schickt deine Dateien nirgendwohin.</p>
@@ -35,10 +36,12 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
  <p id="repair-status" role="status"></p>
 </details>
 <noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
-<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer></main>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer></main>
 <script src="./assets/pdf-lib.bundle.js" defer></script>
 <script src="./assets/sailor-record.js" defer></script>
 <script src="./assets/portrait-pdf.js" defer></script>
+<script src="./assets/mana-l1.js" defer></script>
+<script src="./assets/mana-sheet.js" defer></script>
 <script>
 // Tides of Kanoria core book pp. 8–17, 22–26, 34, 41–42, 76–78, 133–134.
 const IMPACT = Object.freeze([4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10]);
@@ -256,7 +259,8 @@ async function createSailor(build,ActorImpl,gameImpl) {
 }
 
 const pane=document.querySelector("#step"),nav=document.querySelector("nav"),status=document.querySelector("#status");
-const steps=["Identität","Rolle und Beruf","Ansätze","Ausrüstung","Übersicht"];
+const steps=["Identität","Rolle und Beruf","Ansätze","Ausrüstung","Magie (optional)","Übersicht"];
+const FINAL_STEP=steps.length-1, MAGIC_STEP=FINAL_STEP-1;
 const T={
   Striker:"Frontkämpfer",Lookout:"Ausguck",Warden:"Beschützer",Surgeon:"Schiffsarzt",Corsair:"Korsar",Pilot:"Lotse",
   Human:"Mensch",Giant:"Riese",Cyborg:"Cyborg","Serpent Isles":"Schlangeninseln",
@@ -280,13 +284,67 @@ const select=(key,label,values,selected)=>`<label>${esc(label)}<select name="${k
 const input=(key,label,value,attrs="")=>`<label>${esc(label)}<input name="${key}" value="${esc(value)}" ${attrs}></label>`;
 const ref=(label,value)=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
 const plus=(n)=>n>=0?"+"+n:n;
-let state={...DEFAULT_BUILD},step=0; 
+let state={...DEFAULT_BUILD,magicOption:"off"},step=0; 
 function sync(){
  const custom=pane.querySelector('[name="customTrade"]');
  if(custom)custom.closest("label").hidden=pane.querySelector('[name="trade"]').value!=="custom";
  const weapon=pane.querySelector('[name="weapon"]');
  if(weapon)weapon.disabled=pane.querySelector('[name="pack"]').value!=="basic";
 }
+const manaRows=()=>Array.isArray(globalThis.KANORIA_MANA_L1)?globalThis.KANORIA_MANA_L1:[];
+function spellTiming(spell){return ({Action:"Aktion",Reaction:"Reaktion",Work:"Arbeitsphase"})[spell.timing]??spell.timing;}
+function spellPrice(spell){return spell.cost;}
+function verifyMagic(build){
+ if(build.magicOption!=="on")return null;
+ const ids=[build.spellA,build.spellB],rows=manaRows(),spells=ids.map(id=>rows.find(x=>x.id===id&&x.level===1));
+ if(spells.some(x=>!x)||ids[0]===ids[1]||(spells[0].family&&spells[0].family===spells[1].family))
+  throw Error("Wähle zwei verschiedene Formeln der Stufe 1, nicht zwei Formen derselben Familie.");
+ return {spells,spellIds:ids};
+}
+function optionsMana(key,label,selected){
+ const grouped=new Map();
+ for(const x of manaRows()){
+  const arr=grouped.get(x.school)??[];arr.push(x);grouped.set(x.school,arr);
+ }
+ const rows=[...grouped].sort(([a],[b])=>a.localeCompare(b,"de"));
+ return `<label>${esc(label)}<select name="${key}"><option value="">Formel aus dem Atlas wählen</option>
+ ${rows.map(([group,arr])=>`<optgroup label="${esc(group)}">${arr.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}"${x.id===selected?" selected":""}>${esc(x.name)} · ${esc(spellTiming(x))}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
+}
+function manaReadout(spells, detailed=false){
+ return spells.map(x=>`<article class="magic-entry"><h3>${esc(x.name)}</h3><p class="magic-meta">${esc(x.school)} · ${esc(spellTiming(x))} · ${esc(spellPrice(x))} · ${esc(x.id)}</p>${detailed?`<p>Probe: ${esc(x.roll)} · Reichweite: ${esc(x.range)}. Die genaue Wirkung steht im Zauberatlas.</p>`:""}</article>`).join("");
+}
+function magicEditor(){
+ const ready=manaRows().length>1;
+ return `<p class="lead">Magie ist eine optionale Regel für eure Runde. Ohne diese Option bleibt dein Startbogen unverändert.</p>
+ ${select("magicOption","Magie für diese Figur",[["off","Ohne Magie"],...(ready?[["on","Mit Magie und Mana"]]:[])],state.magicOption??"off")}
+ ${ready?"":'<p role="status">Die Zauberatlas-Daten konnten nicht geladen werden.</p>'}
+ <div id="magic-options" ${state.magicOption==="on"?"":"hidden"}>
+  <p>Du startest mit <strong>3 von 3 Mana</strong> sowie zwei bekannten und vorbereiteten Formeln der Stufe 1. Mana bleibt getrennt von Pulse. Zaubern kostet die angegebene Aktion, Reaktion oder Arbeitsphase; maximal ein Zauber pro Kampfrunde.</p>
+  ${optionsMana("spellA","Erste bekannte Formel",state.spellA)}${optionsMana("spellB","Zweite bekannte Formel",state.spellB)}
+  <p class="lead">Die Namen stammen aus dem Zauberatlas. Die Regeln zu Mana und Vorbereitung stehen im Grundregelwerk auf Z1–Z3; die genaue Wirkung steht beim gewählten Zauber im Atlas.</p>
+  <div id="magic-preview" aria-live="polite"></div>
+ </div>`;
+}
+function syncMagic(){
+ const selector=pane.querySelector('[name="magicOption"]'),options=pane.querySelector("#magic-options");
+ if(!selector||!options)return;
+ const on=selector.value==="on";
+ options.hidden=!on;
+ const a=options.querySelector('[name="spellA"]'),b=options.querySelector('[name="spellB"]'), rows=manaRows();
+ if(!a||!b)return;
+ a.disabled=b.disabled=!on;
+ const match=(id)=>rows.find(x=>x.id===id);
+ for(const [self,other] of [[a,b],[b,a]])for(const option of self.options) {
+   const s=match(option.value), t=match(other.value);
+   option.disabled=!!s&&!!t&&option.value!==self.value&&(s.id===t.id||!!s.family&&s.family===t.family);
+ }
+ options.querySelector("#magic-preview").innerHTML=on?manaReadout([match(a.value),match(b.value)].filter(Boolean),true):"";
+}
+function magicSummary(build){
+ const m=verifyMagic(build);
+ return m?`<section class="magic-summary" aria-label="Magie und Mana"><h3>Magie &amp; Mana · optional</h3><p><strong>Mana 3 / 3</strong> · Zwei bekannte und vorbereitete Formeln. Das PDF enthält eine dritte, ausfüllbare Seite.</p>${manaReadout(m.spells)}</section>`:"";
+}
+
 function show(focus=false){
  let html="";
  if(step===0)html=`<p class="lead">Deine Herkunft schenkt dir eine Erinnerung: Einmal pro Reise gibt sie +2 auf eine passende Probe, statt eines Berufs- oder Hilfebonus.</p>
@@ -307,7 +365,8 @@ function show(focus=false){
  ${select("pack","Startpaket",Object.entries(PACKS).map(([k,p])=>[k,p.weapon?`${t(p.name)} · ${weaponName[p.weapon]} · ${p.slots}/6 Plätze`:t(p.name)]),state.pack)}
  ${select("weapon","Waffe (nur bei Gratiswaffe und Reiseset)",Object.keys(FREE_WEAPONS).map(k=>[k,`${weaponName[k]} · ${FREE_WEAPONS[k]} Pl.`]),state.weapon)}
  <details><summary>Startpakete vergleichen</summary><dl>${Object.values(PACKS).filter(p=>p.weapon).map(p=>ref(t(p.name),[weaponName[p.weapon],"Reiseset",...p.gear.map(i=>t(i.name)+(i.uses?` (×${i.uses})`:""))].join(", "))).join("")}</dl></details>`;
- if(step===4){
+ if(step===MAGIC_STEP)html=magicEditor();
+ if(step===FINAL_STEP){
  const c=buildPreview(state),s=c.system,a=s.approaches;
  html=`<h3>${esc(c.name)}</h3><p>${esc([t(s.origin),t(s.role),state.trade==="custom"?s.trade:t(s.trade)].join(" · "))}</p>
  <dl class="stats">${[["Lebenspunkte",c.stats.max],["Verteidigung",c.stats.guard],["Zielen",plus(c.stats.aim)],["Pulse",s.pulse]].map(x=>"<div>"+ref(...x)+"</div>").join("")}</dl>
@@ -315,12 +374,12 @@ function show(focus=false){
  ${ref(weaponName[s.weapon],`${c.impact.formula?.replace("d","W")??"Kein Schadenswurf"} · ${rangeDe[c.impact.range]??c.impact.range}`)}${weaponNote[s.weapon]?ref("Waffenregel",weaponNote[s.weapon]):""}${ref("Rollenvorteil",edge[s.role])}
  ${ref("Startpaket",`${t(c.pack.name)} · ${c.record.slots}/6 Plätze · ${s.crowns} KR übrig`)}
  ${ref("Ausrüstung",c.record.equipment.map((item,i)=>(i===0?weaponName[s.weapon]:t(item.name))+(item.uses?` (×${item.uses})`:"")).join(", "))}
- ${c.record.homePort?ref("Heimathafen",c.record.homePort):""}${c.record.rival?ref("Rivalen oder alte Schuld",c.record.rival):""}</dl>`+portraitEditor()+pdfSheetEditor(state);
+ ${c.record.homePort?ref("Heimathafen",c.record.homePort):""}${c.record.rival?ref("Rivalen oder alte Schuld",c.record.rival):""}</dl>`+magicSummary(state)+portraitEditor()+pdfSheetEditor(state);
  }
- pane.innerHTML=`<p class="eyebrow">Stufe 1 · Schritt ${step+1} von 5</p><h2 id="heading" tabindex="-1">${steps[step]}</h2>`+html;
+ pane.innerHTML=`<p class="eyebrow">Stufe 1 · Schritt ${step+1} von ${steps.length}</p><h2 id="heading" tabindex="-1">${steps[step]}</h2>`+html;
  document.querySelector("progress").value=step+1;
- nav.innerHTML=(step?'<button type="button" data-act="back">Zurück</button>':'')+'<button type="button" data-act="random">Zufallsfigur</button>'+(step===4?'<button type="button" data-act="print">Bogen drucken</button><button type="button" data-act="next">Foundry-JSON</button><button type="button" class="primary" data-act="pdf">Ausfüllbares PDF</button>':'')+(step===4?'':'<button type="button" class="primary" data-act="next">Weiter</button>');
- sync();syncPortraitStatus();if(focus)document.querySelector("#heading").focus();
+ nav.innerHTML=(step?'<button type="button" data-act="back">Zurück</button>':'')+'<button type="button" data-act="random">Zufallsfigur</button>'+(step===FINAL_STEP?'<button type="button" data-act="print">Bogen drucken</button><button type="button" data-act="next">Foundry-JSON</button><button type="button" class="primary" data-act="pdf">Ausfüllbares PDF</button>':'')+(step===FINAL_STEP?'':'<button type="button" class="primary" data-act="next">Weiter</button>');
+ sync();syncMagic();syncPortraitStatus();if(focus)document.querySelector("#heading").focus();
 }
 function read(){for(const field of pane.querySelectorAll("input[name], select[name]"))state[field.name]=field.value;}
 /** Keep the original AcroForm pages, artwork and widgets; only populate field values. */
@@ -477,6 +536,8 @@ async function makeSheetPdf(build){
  form.updateFieldAppearances(font);
  for(const [field,raw] of backups)field.acroField.setValue(PDFLib.PDFHexString.fromText(raw));
  await globalThis.addKanoriaPortrait(pdf,portrait?.jpeg);
+ const magic=verifyMagic(build);
+ if(magic)await globalThis.addKanoriaManaPage(pdf,magic);
  return pdf.save({updateFieldAppearances:false});
 }
 function downloadLocal(payload,mime,name){
@@ -487,16 +548,28 @@ function downloadLocal(payload,mime,name){
 function fileBase(name){return name.replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"kanoria-figur";}
 async function act(action){
  read();status.textContent="";
- if(action==="random"){for(const k of Object.keys(pdfDraft))delete pdfDraft[k];state={...randomBuild(),rival:pick(debts,Math.random)};step=4;show(true);return;}
+ if(action==="random"){for(const k of Object.keys(pdfDraft))delete pdfDraft[k];const wantsMagic=state.magicOption==="on";
+  state={...randomBuild(),rival:pick(debts,Math.random),magicOption:"off"};
+  if(wantsMagic&&manaRows().length>1){
+   const a=pick(manaRows(),Math.random), eligible=manaRows().filter(x=>x.id!==a.id&&(!a.family||x.family!==a.family));
+   if(eligible.length)Object.assign(state,{magicOption:"on",spellA:a.id,spellB:pick(eligible,Math.random).id});
+  }
+  step=FINAL_STEP;show(true);return;}
  if(action==="back"){step--;show(true);return;}
  if(action==="print"){window.print();return;}
  if(action==="pdf"){try{downloadLocal(await makeSheetPdf(state),"application/pdf",fileBase(state.name)+".pdf");status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";}catch{status.textContent="PDF-Export fehlgeschlagen.";}return;}
  if(step===0&&!state.name.trim()){status.textContent="Gib deiner Figur zuerst einen Namen.";pane.querySelector('[name="name"]').focus();return;}
  if(step===1&&state.trade==="custom"&&!state.customTrade.trim()){status.textContent="Gib deinem eigenen Beruf einen Namen.";pane.querySelector('[name="customTrade"]').focus();return;}
- if(step<4){step++;show(true);return;}
+ if(step===MAGIC_STEP){
+  try{verifyMagic(state);}catch(e){status.textContent=e.message;pane.querySelector('[name="spellA"]')?.focus();return;}
+ }
+ if(step<FINAL_STEP){step++;show(true);return;}
  try{
   const {name,type,system,record}=normalizeBuild(state);
-  const data={name,type,system,flags:{"kanoria-tides":{characterCreation:record}}};
+  const magic=verifyMagic(state);
+  const flags={characterCreation:record};
+  if(magic)flags.magicBuild={enabled:true,spellIds:magic.spellIds};
+  const data={name,type,system,flags:{"kanoria-tides":flags}};
   downloadLocal(JSON.stringify(data,null,2),"application/json",fileBase(name)+".json");status.textContent="Die JSON-Datei wurde zum Download bereitgestellt.";
  }catch(e){status.textContent="Export nicht möglich. Prüfe deine Angaben.";}
 }
@@ -505,7 +578,7 @@ pane.addEventListener("change",event=>{
   const file=event.target.files?.[0];
   event.target.value="";
   if(file)setPortrait(file);
- }else sync();
+ }else{sync();syncMagic();}
 });
 pane.addEventListener("click",event=>{
  if(!event.target.closest("[data-remove-portrait]"))return;

@@ -161,9 +161,13 @@ globalThis.replaceKanoriaPortrait = async function(bytes, jpeg){
   const valid=(f)=>f instanceof PDFTextField?"text":f instanceof PDFCheckBox?"check":f instanceof PDFButton?"button":"unknown";
   const fields=(p)=>new Map(p.getForm().getFields().map(f=>[f.getName(),f]));
   const securityError=()=>new Error("Diese PDF verwendet zusätzliche Aktionen oder Anhänge und wird nicht bearbeitet.");
-  const incompatible=()=>new Error("Nicht der ausfüllbare zweiseitige Kanoria-Originalbogen. Druckkopien und fremde PDFs sind nicht kompatibel.");
-  const pages=supplied.getPages(), expectedPages=template.getPages();
-  if(pages.length!==2||expectedPages.length!==2)throw incompatible();
+  const incompatible=()=>new Error("Nicht der ausfüllbare Kanoria-Originalbogen (mit oder ohne Zauberprotokoll). Druckkopien und fremde PDFs sind nicht kompatibel.");
+  const pages=supplied.getPages();
+  if(pages.length===3&&pages[2].node.get(name("KanoriaManaSheetV1"))?.toString()==="true"&&globalThis.addKanoriaManaPage){
+    await globalThis.addKanoriaManaPage(template,null);
+  }
+  const expectedPages=template.getPages();
+  if(pages.length!==expectedPages.length)throw incompatible();
   if(supplied.catalog.get(name("OpenAction"))||supplied.catalog.get(name("AA")))throw securityError();
   const names=supplied.catalog.lookupMaybe(name("Names"),PDFDict);
   if(names?.get(name("JavaScript"))||names?.get(name("EmbeddedFiles")))throw securityError();
