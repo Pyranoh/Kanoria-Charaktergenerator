@@ -166,6 +166,13 @@ globalThis.replaceKanoriaPortrait = async function(bytes, jpeg){
   if(pages.length===3&&pages[2].node.get(name("KanoriaManaSheetV1"))?.toString()==="true"&&globalThis.addKanoriaManaPage){
     await globalThis.addKanoriaManaPage(template,null);
   }
+  // New sheets contain one additional known widget in the former page-2 name area.
+  // Keep the original strict signature check for its type, path and geometry.
+  const career=supplied.getForm().getFieldMaybe("careerTechnique");
+  if(career){
+    if(pages[1]?.node.get(name("KanoriaCareerFieldV1"))?.toString()!=="true"||!globalThis.addKanoriaCareerField)throw incompatible();
+    await globalThis.addKanoriaCareerField(template,null);
+  }
   const expectedPages=template.getPages();
   if(pages.length!==expectedPages.length)throw incompatible();
   if(supplied.catalog.get(name("OpenAction"))||supplied.catalog.get(name("AA")))throw securityError();

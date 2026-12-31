@@ -19,6 +19,7 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 [hidden]{display:none !important}
 @media(max-width:520px){label{grid-template-columns:1fr;gap:.2em}button.primary{margin-inline-start:0}}
 @media print{body,main{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer{color:black}nav,progress{display:none}}
+.career-rules,.career-compare{border:1px solid var(--edge);border-radius:.5rem;padding:.65rem .8rem;margin:.75rem 0}.career-rules p,.career-compare p{margin:.35rem 0}.career-compare details{border-top:1px solid var(--edge);padding:.5rem 0;margin:.35rem 0}.career-compare summary{color:var(--brass);font-weight:690}.career-rules h3{font-size:1.1rem}
 .portrait-card{display:flex;align-items:flex-start;gap:.9rem;margin:1.2rem 0;padding:.85rem;border:1px solid var(--edge);border-radius:.5rem}.portrait-preview{flex:0 0 80px;height:80px;border:1px solid var(--edge);border-radius:.35rem;overflow:hidden;text-align:center;display:grid;place-items:center;color:var(--brass);font-size:2rem}.portrait-preview img{display:block;width:100%;height:100%;object-fit:cover}.portrait-options{flex:1;min-width:0}.portrait-options label{display:block;font-weight:650;margin:0 0 .45rem}.portrait-options input{max-width:100%;width:100%;padding:.4rem;font-size:.9rem}.portrait-options p{font-size:.83rem;color:var(--muted);margin:.55rem 0}.portrait-remove{min-height:44px}.portrait-pdf-info{margin-bottom:0!important}@media(max-width:440px){.portrait-card{display:block}.portrait-preview{width:64px;height:64px;margin-bottom:.7rem}}@media print{#portrait-repair{display:none}.portrait-options{display:none}.portrait-card:has(.portrait-preview span){display:none}}
 .magic-entry,.magic-summary{border:1px solid var(--edge);background:#173137;border-radius:.5rem;padding:.7rem .85rem;margin:.5rem 0}.magic-entry h3{font-size:1.04rem}.magic-entry p:last-child{margin-bottom:0}.magic-meta{color:var(--muted);font-size:.86rem}.magic-summary .magic-entry{background:transparent}@media print{.magic-entry,.magic-summary{color:#102027;background:#fff}.magic-meta{color:#102027}}
 </style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
@@ -39,8 +40,10 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 <footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer></main>
 <script src="./assets/pdf-lib.bundle.js" defer></script>
 <script src="./assets/sailor-record.js" defer></script>
-<script src="./assets/portrait-pdf.js" defer></script>
+<script src="./assets/portrait-pdf.js?v=1.5.1" defer></script>
 <script src="./assets/mana-l1.js" defer></script>
+<script src="./assets/career-reference.js?v=1.5.1" defer></script>
+<script src="./assets/career-pdf.js?v=1.5.1" defer></script>
 <script src="./assets/mana-sheet.js" defer></script>
 <script>
 // Tides of Kanoria core book pp. 8–17, 22–26, 34, 41–42, 76–78, 133–134.
@@ -206,7 +209,7 @@ const APPROACHES=Object.freeze([
 const PORTS=Object.freeze(["Bellweather Quay","Pearlstep","Grand Choclata","Haraz","Glasswake","Cinderline"]);
 const DEFAULT_BUILD=Object.freeze({
   name:"",origin:"Human",homePort:"",rival:"",role:"Pilot",trade:"Helmhand",customTrade:"",
-  approaches:"2,3,1",pack:"basic",weapon:"cutlass"
+  approaches:"2,3,1",pack:"basic",weapon:"cutlass",customTechnique:""
 });
 const tidy=(x,n)=>String(x??"").trim().slice(0,n);
 const requireChoice=(list,k,label)=>{if(!list.includes(k))throw Error(`Choose a valid ${label}.`);return k;};
@@ -264,7 +267,7 @@ const FINAL_STEP=steps.length-1, MAGIC_STEP=FINAL_STEP-1;
 const T={
   Striker:"Frontkämpfer",Lookout:"Ausguck",Warden:"Beschützer",Surgeon:"Schiffsarzt",Corsair:"Korsar",Pilot:"Lotse",
   Human:"Mensch",Giant:"Riese",Cyborg:"Cyborg","Serpent Isles":"Schlangeninseln",
-  Helmhand:"Steuermann",Gunner:"Kanonier",Rigger:"Takler",Shipwright:"Schiffszimmermann",Signalhand:"Signalmaat","Deck medic":"Sanitäter","Boarding hand":"Entermaat",Quartermaster:"Quartiermeister",
+  Helmhand:"Rudergänger",Gunner:"Geschützführer",Rigger:"Takler",Shipwright:"Schiffszimmermann",Signalhand:"Signalgeber","Deck medic":"Decksanitäter","Boarding hand":"Entermatrose",Quartermaster:"Quartiermeister",
   "Free weapon + travelling kit":"Gratiswaffe und Reiseset","Lock keeper":"Schleusenwächter","Reef scout":"Riffkundschafter","Salvager":"Bergungstaucher","Courier":"Kurier",
   "Travelling kit":"Reiseset","Canvas jack":"Segeltuchjacke","Hemp line":"Hanfseil","Clean wraps":"Saubere Verbände","Climbing spurs":"Klettersporen","Chalk reel":"Kreideschnur","Oil lantern":"Öllaterne","Salve tin":"Salbendose","Salvage magnet":"Bergungsmagnet","Sounding lead":"Lotblei","Festival mask":"Festmaske","Decoy case":"Attrappenkoffer",
   "Harbour networks":"Kontakte im Hafen","Reef gardens":"Riffgärten","Currents & pressure":"Strömungen und Wasserdruck","Weight & leverage":"Gewicht und Hebelkraft","Wind & high places":"Wind und Höhen","Animal tells":"Tierverhalten","Moving parts":"Mechanik","Lines & rigging":"Taue und Takelage","Soft ground & shallows":"Weicher Grund und Untiefen"};
@@ -273,7 +276,8 @@ Striker:"Bei einem Treffer +1 Schaden; zeigt der W20 mindestens 12, stattdessen 
 Lookout:"+2 auf Zielen.",Warden:"Erlittener Schaden sinkt um 1, auf mindestens 1. Ab Stufe 11 zusätzlich +2 maximale LP.",
 Surgeon:"Triffst du einen aktiven Gegner mit einem Angriff, erhältst du bis zu 2 LP zurück. Ab Stufe 11 zusätzlich +2 maximale LP.",
 Corsair:"Bei einem Treffer mit einer natürlichen 16–20: +4 Schaden. Der Bonus einer natürlichen 20 kommt dazu.",Pilot:"+2 auf Verteidigung."};
-const tradeExample={Helmhand:"Auf schwankenden Planken das Gleichgewicht halten oder durch ein Riff steuern.",Gunner:"Eine Schussbahn einschätzen oder eine klemmende Lafette prüfen.",Rigger:"Festhängende Verbündete befreien oder die Takelage vor einem Sturm sichern.",Shipwright:"Eine Barrikade abstützen oder ein Leck im Rumpf reparieren.",Signalhand:"Im Handgemenge einen Befehl weitergeben oder im Nebel Signale übertragen.","Deck medic":"Unter Beschuss Wunden einschätzen oder Verletzungen auf See behandeln.","Boarding hand":"Eine Luke aufstemmen oder ein Sicherungsseil spannen.",Quartermaster:"Brauchbare Ausrüstung finden oder verrutschende Ladung sichern."};
+const careerRules=()=>globalThis.KANORIA_CAREERS??{};
+const careerFor=build=>careerRules()[build.trade==="custom"?build.customTechnique:build.trade]??null;
 const weaponName={dockKnife:"Hafenmesser",boardingHook:"Enterhaken",cutlass:"Entermesser",rescueAxe:"Rettungsbeil",brassKnuckles:"Schlagring",deckPistol:"Deckpistole",reefBow:"Riffbogen",throwingIrons:"Wurfeisen",weightedNet:"Wurfnetz mit Gewichten",claySling:"Schleuder"};
 const rangeDe={"same zone":"gleiche Zone","one open link":"eine offene Verbindung"};
 const weaponNote={dockKnife:"Kein schwerer Angriff.",deckPistol:"Nachladen kostet deine Bewegung.",reefBow:"Beidhändig; nicht unter Wasser oder beim Klettern.",throwingIrons:"Drei Würfe.",weightedNet:"Fängt das Ziel ein, statt Schaden zu verursachen.",claySling:"Beidhändig; nur Standardangriff."};
@@ -285,9 +289,24 @@ const input=(key,label,value,attrs="")=>`<label>${esc(label)}<input name="${key}
 const ref=(label,value)=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
 const plus=(n)=>n>=0?"+"+n:n;
 let state={...DEFAULT_BUILD,magicOption:"off"},step=0; 
+function careerTechniqueCard(row){
+ return row?`<h3>${esc(row.title)}</h3><dl>${ref("Auslöser und Kosten",row.trigger)}${ref("Wirkung",row.effect)}${ref("Beispiele",row.example)}</dl>`:"";
+}
+function careerComparison(){
+ return `<details class="career-compare"><summary>Alle acht Berufstechniken vergleichen</summary>
+ ${Object.values(careerRules()).map(row=>`<details><summary>${esc(row.trade)} · ${esc(row.title)}</summary>${careerTechniqueCard(row)}</details>`).join("")}</details>`;
+}
+function syncCareer(){
+ const trade=pane.querySelector('[name="trade"]');if(!trade)return;
+ const custom=trade.value==="custom", nameField=pane.querySelector('[name="customTrade"]'), technique=pane.querySelector('[name="customTechnique"]');
+ if(nameField)nameField.closest("label").hidden=!custom;
+ if(technique)technique.closest("label").hidden=!custom;
+ const preview=pane.querySelector("#career-preview");
+ const selected=careerFor({trade:trade.value,customTechnique:technique?.value});
+ if(preview)preview.innerHTML=selected?careerTechniqueCard(selected):`<p>Nutze für deinen eigenen Beruf bei passender Arbeit die ähnlichste Technik. Die Auswahl ist nur eine Merkhilfe, keine weitere gelernte Technik.</p>`;
+}
 function sync(){
- const custom=pane.querySelector('[name="customTrade"]');
- if(custom)custom.closest("label").hidden=pane.querySelector('[name="trade"]').value!=="custom";
+ syncCareer();
  const weapon=pane.querySelector('[name="weapon"]');
  if(weapon)weapon.disabled=pane.querySelector('[name="pack"]').value!=="basic";
 }
@@ -353,12 +372,15 @@ function show(focus=false){
  ${input("homePort","Heimathafen (optional)",state.homePort,'maxlength="100" list="ports"')}
  <datalist id="ports">${PORTS.map(x=>`<option value="${esc(x)}"></option>`).join("")}</datalist>
  ${input("rival","Rivalen oder alte Schuld (optional)",state.rival,'maxlength="160"')}`;
- if(step===1)html=`<p class="lead">Deine Rolle gibt dir auf Stufe 1 einen Vorteil. Ein passender Beruf gibt +2 auf eine Ansatzprobe, aber nicht auf Zielen, Verteidigung oder Schaden.</p>
+ if(step===1)html=`<p class="lead">Deine Rolle gibt dir auf Stufe 1 einen Vorteil. Erkläre vor einer passenden eigenen Ansatzprobe, wie dir dein Beruf hilft: an Land, am Steuer, im Gefecht oder bei anderer Arbeit. Dafür gibt es +2 statt Hilfe oder Herkunftserinnerung, nie auf Angriff, Verteidigung, Schaden oder Heilung.</p>
  ${select("role","Rolle",ROLES.map(x=>[x,t(x)]),state.role)}
  <details><summary>Die sechs Rollenvorteile vergleichen</summary><dl>${ROLES.map(x=>ref(t(x),edge[x])).join("")}</dl></details>
  ${select("trade","Bordberuf",[...Object.keys(TRADES).map(x=>[x,t(x)]),["custom","Eigener Beruf"]],state.trade)}
  ${input("customTrade","Name des Berufs",state.customTrade,'maxlength="80"')}
- <details><summary>Beispiele für die Bordberufe</summary><dl>${Object.keys(TRADES).map(x=>ref(t(x),tradeExample[x])).join("")}</dl></details>`;
+ ${select("customTechnique","Ähnlichste Technik (optional)",[["","Am Spieltisch entscheiden"],...Object.entries(careerRules()).map(([k,row])=>[k,`${row.trade} · ${row.title}`])],state.customTechnique)}
+ <section class="career-rules" aria-label="Berufstechnik"><p><strong>Eine Berufstechnik pro Figur und Szene.</strong> Weitere Berufe geben keinen weiteren Einsatz. Pro Auslöser zählt höchstens eine Technik; dieselbe Technik kann denselben Gegenstand, Durchgang oder Patienten crewweit nur einmal je Szene betreffen.</p>
+ <p>Techniken kosten keine Pulse, geben keinen zusätzlichen Zug und ersetzen im Schiffskampf keine Stationsvorteile. Die normalen Proben, Kosten und Risiken bleiben.</p>
+ <div id="career-preview" aria-live="polite"></div></section>${careerComparison()}`;
  if(step===2)html=`<p class="lead">Vergib +3, +2 und +1 jeweils genau einmal. Tatkraft steht für Kraft und Ausdauer, Gespür für Handwerk und Beobachtung, Stimme für Einfluss und Führung.</p>
  ${select("approaches","Werteverteilung",APPROACHES.map(([a,b,c])=>[[a,b,c].join(","),`Tatkraft +${a} · Gespür +${b} · Stimme +${c}`]),state.approaches)}`;
  if(step===3)html=`<p class="lead">Du erhältst eine kostenlose Waffe (Wert bis zu 4 KR) und ein Reiseset. Entweder behältst du deine 6 KR oder du kaufst davon ein Startpaket. Tragelimit: 6 Plätze.</p>
@@ -372,6 +394,7 @@ function show(focus=false){
  <dl class="stats">${[["Lebenspunkte",c.stats.max],["Verteidigung",c.stats.guard],["Zielen",plus(c.stats.aim)],["Pulse",s.pulse]].map(x=>"<div>"+ref(...x)+"</div>").join("")}</dl>
  <dl>${ref("Ansätze",`Tatkraft +${a.drive}, Gespür +${a.sense}, Stimme +${a.voice}`)}
  ${ref(weaponName[s.weapon],`${c.impact.formula?.replace("d","W")??"Kein Schadenswurf"} · ${rangeDe[c.impact.range]??c.impact.range}`)}${weaponNote[s.weapon]?ref("Waffenregel",weaponNote[s.weapon]):""}${ref("Rollenvorteil",edge[s.role])}
+ ${ref("Berufstechnik",careerFor(state)?.title??"Am Spieltisch die passende Technik wählen")}
  ${ref("Startpaket",`${t(c.pack.name)} · ${c.record.slots}/6 Plätze · ${s.crowns} KR übrig`)}
  ${ref("Ausrüstung",c.record.equipment.map((item,i)=>(i===0?weaponName[s.weapon]:t(item.name))+(item.uses?` (×${item.uses})`:"")).join(", "))}
  ${c.record.homePort?ref("Heimathafen",c.record.homePort):""}${c.record.rival?ref("Rivalen oder alte Schuld",c.record.rival):""}</dl>`+magicSummary(state)+portraitEditor()+pdfSheetEditor(state);
@@ -386,7 +409,7 @@ function read(){for(const field of pane.querySelectorAll("input[name], select[na
 const pdfDraft={};
 function basePdfValues(build){
  const c=buildPreview(build),s=c.system,a=s.approaches, canvas=build.pack==="lock";
- const values={name:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:s.trade,homePort:c.record.homePort,rival:c.record.rival,
+ const values={name:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:s.trade,careerTechnique:careerFor(build)?.title??"",homePort:c.record.homePort,rival:c.record.rival,
  drive:plus(a.drive),sense:plus(a.sense),voice:plus(a.voice),aim:plus(c.stats.aim),guard:c.stats.guard,impact:plus(c.stats.impact),hp:c.stats.current,hpMax:c.stats.max,pulse:s.pulse,crowns:s.crowns,
  roleEdge:ROLE_EDGES[s.role],memory:MEMORIES[s.origin]+" — +2 once per voyage on a fitting approach check, instead of help or trade.",
  weapon:WEAPONS[s.weapon].name,weaponReach:c.impact.range,weaponEffect:(c.impact.die?"1d"+c.impact.die:"No damage")+(c.impact.restrictions?" · "+c.impact.restrictions:""),
@@ -407,7 +430,7 @@ function basePdfValues(build){
 const locations=[["head","Kopf"],["torso","Rumpf"],["rightArm","Rechter Arm"],["leftArm","Linker Arm"],["rightLeg","Rechtes Bein"],["leftLeg","Linkes Bein"]];
 const pdfFieldGroups=[
  ["Identität und Mannschaft",[
-  ["name","Figurenname",60],["pronouns","Pronomen",24],["level","Stufe",2],["tier","Tier",1],["role","Rolle",35],["origin","Herkunft",35],["trade","Bordberuf",45],["ship","Schiff oder Crew",52],["homePort","Heimathafen",44],["rival","Rivalen oder alte Schuld",44]]],
+  ["name","Figurenname",60],["pronouns","Pronomen",24],["level","Stufe",2],["tier","Tier",1],["role","Rolle",35],["origin","Herkunft",35],["trade","Bordberuf",45],["careerTechnique","Berufstechnik",60],["ship","Schiff oder Crew",52],["homePort","Heimathafen",44],["rival","Rivalen oder alte Schuld",44]]],
  ["Werte und laufende Optionen",[
   ["drive","Tatkraft",6],["sense","Gespür",6],["voice","Stimme",6],["aim","Zielen",6],["guard","Verteidigung",6],["impact","Stufenbonus auf Schaden",16],["hp","Aktuelle LP",5],["hpMax","Maximale LP",5],["pulse","Pulse (0–2)",1],["crowns","Geld (KR)",8],["speedNotes","Bewegungsnotizen",50],
   ["reactionReady","Reaktion bereit",0],["rescued","Rettung in dieser Szene benutzt",0],["memoryUsed","Herkunftserinnerung in dieser Reise benutzt",0],["roleEdge","Rollenvorteil",170],["memory","Herkunftserinnerung",165],["weapon","Gezogene Waffe",45],["weaponReach","Reichweite",18],["weaponEffect","Waffenwürfel, Effekt und Verschleiß",58],["gift","Mahlzeitbindung oder Gabe (falls vorhanden)",270]]],
@@ -536,6 +559,7 @@ async function makeSheetPdf(build){
  form.updateFieldAppearances(font);
  for(const [field,raw] of backups)field.acroField.setValue(PDFLib.PDFHexString.fromText(raw));
  await globalThis.addKanoriaPortrait(pdf,portrait?.jpeg);
+ await globalThis.addKanoriaCareerField(pdf,vals.careerTechnique);
  const magic=verifyMagic(build);
  if(magic)await globalThis.addKanoriaManaPage(pdf,magic);
  return pdf.save({updateFieldAppearances:false});

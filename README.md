@@ -1,4 +1,4 @@
-# Tides of Kanoria · Charaktergenerator
+# Tides of Kanoria · Charaktergenerator 1.5.1
 
 Eigenständiges Browser-Werkzeug für Spielfiguren der Stufe 1. Öffne `index.html` lokal oder auf GitHub Pages. Keine Installation oder Anmeldung erforderlich.
 
@@ -33,3 +33,7 @@ Der Figurenname wird nur auf Seite 1 gezeigt und im Generator nur einmal bearbei
 ### Optionale Magie
 
 Im Schritt „Magie (optional)“ bleibt Magie standardmäßig aus. Falls eure Runde sie erlaubt, wähle zwei verschiedene Einstiegsformeln aus dem Atlas. Sie sind bekannt und vorbereitet; der Charakter startet mit 3 Mana, Pulse bleiben unverändert. Das PDF erhält dann eine dritte, ausfüllbare Protokollseite. Foundry-JSON speichert nur die geprüften Atlas-IDs für die Magieoption, keine vom Browser vorgegebenen Manawerte. Die Porträtreparatur unterstützt weiterhin alte zweiseitige wie auch neue dreiseitige Kanoria-Bögen.
+
+### Bordberufe und Techniken
+
+„Rolle und Beruf“ zeigt die echte Berufstechnik mit Auslöser, Kosten, Wirkung und Beispielen an Land, unterwegs und im Gefecht. Vergleiche alle acht Berufe oder ordne einem eigenen Beruf als Merkhilfe eine passende Technik zu. Die Figur erhält dadurch keine zusätzliche Technik, keinen Angriff und keine Änderung ihrer Werte. Auf Seite 2 des ausfüllbaren Bogens steht die gewählte Berufstechnik im früheren Platz des doppelten Namens. Den einmaligen Einsatz pro Szene vermerkt ihr am Spieltisch; das PDF enthält dafür keinen automatischen Zähler. Foundry-JSON verwendet weiterhin denselben Bordberuf-Schlüssel; Magie-Export und Porträt bleiben unverändert.
