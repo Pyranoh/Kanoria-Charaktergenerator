@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Erstelle eine Spielfigur für Tides of Kanoria. Geführt oder per Zufall, ohne Anmeldung."><meta name="color-scheme" content="dark"><title>Tides of Kanoria · Charaktergenerator</title>
+<style>
+:root{color-scheme:dark;--shell:#142a30;--brass:#f2c177;--ink:#f4e9d8;--edge:#668183;--muted:#c0d0cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#29454a,#0a1a20 62%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(calc(100% - 1.5rem),52rem);margin:clamp(.75rem,4vw,3rem) auto;background:var(--shell);border:1px solid var(--edge);padding:clamp(1rem,4vw,2.4rem);border-radius:1rem;box-shadow:0 12px 30px #0008}
+h1,h2,h3{font-family:Georgia,serif;color:var(--brass);margin:.2em 0;line-height:1.13}
+h1{font-size:clamp(2rem,7vw,3.8rem)}h1 small{display:block;font:600 .94rem system-ui;letter-spacing:.04em;margin-top:.7rem}p{margin:.5em 0 1em}.eyebrow{letter-spacing:.14em;color:var(--brass);font-size:.77rem;font-weight:700;text-transform:uppercase}
+header{padding-bottom:1.3rem;border-bottom:1px solid var(--edge);background-image:linear-gradient(145deg,transparent 58%,#365759 58.2%,transparent 58.5%)}
+progress{width:100%;height:.65rem;accent-color:var(--brass);display:block;margin:1.1rem 0}.lead,footer{color:var(--muted)}
+label{display:grid;grid-template-columns: minmax(8rem,2fr) minmax(0,3fr);gap:.6em;align-items:center;margin:.55em 0}
+input,select,button{font:inherit;color:var(--ink);background:#102e36;border:1px solid var(--edge);border-radius:.5em;padding:.6em .7em;min-width:0;min-height:44px}
+button,summary{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,h2:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}button:not([disabled]):hover{border-color:var(--brass)}button.primary{color:#102027;background:var(--brass);font-weight:bold;margin-inline-start:auto}button:disabled,select:disabled{opacity:.55}
+details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd{margin:0 0 .45em}[role=alert]{color:#ffb5a8}footer{margin-top:1.3rem;padding-top:1rem;border-top:1px solid var(--edge);font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem}.stats>div{border:1px solid var(--edge);border-radius:.5rem;padding:.5rem;text-align:center}.stats dd{font-size:1.35rem}
+[hidden]{display:none !important}
+@media(max-width:520px){label{grid-template-columns:1fr;gap:.2em}button.primary{margin-inline-start:0}}
+@media print{body,main{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer{color:black}nav,progress{display:none}}
+</style></head>
+<body><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header>
+<progress id="progress" max="5" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
+<noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst die Figur als JSON speichern oder den fertigen Bogen drucken. Der JSON-Export behält die originalen Regelbegriffe für Kanoria in Foundry.</footer></main>
+<script>
+// Tides of Kanoria core book pp. 8–17, 22–26, 34, 41–42, 76–78, 133–134.
+const IMPACT = Object.freeze([4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10]);
+const ROLES = Object.freeze(["Striker","Lookout","Warden","Surgeon","Corsair","Pilot"]);
+const ORIGINS = Object.freeze(["Human","Ribbonfin","Tidekin","Giant","Cloudwing","Serpent Isles","Cyborg","Spanhand","Causeway Strider"]);
+const TRAININGS = Object.freeze(["Slip","Chase","Relay","Hold","Hook","Knock","Whistle","Search","Patch","Signal"]);
+const RIVAL_FRAMES = Object.freeze({
+  Raider: {hp:0, guard:0, aim:0, impact:0},
+  Scout: {hp:-4, guard:1, aim:1, impact:-1},
+  Officer: {hp:4, guard:0, aim:1, impact:-1},
+  Enforcer: {hp:6, guard:-1, aim:-1, impact:1}
+});
+const SHIP_FRAMES = Object.freeze({
+  Skiff: {hp:-6,guard:1,aim:1,impact:-1,hands:1,cargo:2,provisions:2,mounts:1,cost:18},
+  Cutter: {hp:0,guard:0,aim:0,impact:0,hands:2,cargo:4,provisions:4,mounts:2,cost:32},
+  Brig: {hp:4,guard:0,aim:0,impact:-1,hands:4,cargo:8,provisions:6,mounts:3,cost:55},
+  Ironclad: {hp:12,guard:-1,aim:-1,impact:1,hands:6,cargo:6,provisions:8,mounts:4,cost:90}
+});
+const weap = (name,die,range,restrictions="")=>({name,die,range,restrictions});
+const WEAPONS = Object.freeze({
+  unarmed: weap("Unarmed / improvised",6,"same zone","Standard only; −2 impact."),
+  dockKnife: weap("Dock knife",4,"same zone","No Heavy."),
+  boardingHook: weap("Boarding hook",6,"same zone"),
+  cutlass: weap("Cutlass",6,"same zone"),
+  mooringHammer: weap("Mooring hammer",8,"same zone","Consumes the move; both hands."),
+  pike: weap("Pike",6,"same zone or one open link","Both hands; −1 impact at one open link."),
+  chainLash: weap("Chain lash",6,"same zone"),
+  rescueAxe: weap("Rescue axe",6,"same zone"),
+  brassKnuckles: weap("Brass knuckles",4,"same zone"),
+  deckPistol: weap("Deck pistol",8,"one open link","Reload with a move."),
+  reefBow: weap("Reef bow",6,"one open link","Both hands; not while submerged or climbing."),
+  signalGun: weap("Signal gun",0,"one open link","Illuminates a linked zone; no attack."),
+  lineHarpoon: weap("Line harpoon",6,"one open link","Both hands."),
+  throwingIrons: weap("Throwing irons",4,"one open link","Three throws."),
+  longRifle: weap("Long rifle",8,"one or two open links","Both hands; −2 Aim at two clear links; reload with an action."),
+  weightedNet: weap("Weighted net",0,"one open link","Snares instead of dealing damage."),
+  claySling: weap("Clay sling",4,"one open link","Both hands; Standard only."),
+  cannon: weap("Cannon",6,"one open sea link")
+});
+const boundedInt=(v,fallback,min,max)=>{
+  if (v === null || v === undefined || v === "" || !Number.isInteger(Number(v))) return fallback;
+  return Math.max(min,Math.min(max,Number(v)));
+};
+const own=(dict,k,d)=>Object.hasOwn(dict,k)?dict[k]:dict[d];
+const validApproaches=(app)=>["drive","sense","voice"].map(k=>Number(app?.[k])).sort().join() === "1,2,3";
+const signed=(n)=>n<0?String(n):`+${n}`;
+const formula=(die,n)=>`1d${die} ${n<0?"-":"+"} ${Math.abs(n)}`;
+function derive(type, s={}) {
+  const level=boundedInt(s.level,1,1,20), tier=Math.floor((level-1)/5);
+  const a={level,tier,max:22+2*level,guard:14+tier,aim:6+tier,impact:IMPACT[level-1]};
+  if(type==="creature"){
+    a.max=boundedInt(s.hp?.max,a.max,1,100);
+    a.guard=boundedInt(s.guard,a.guard,1,99);
+    a.aim=boundedInt(s.aim,a.aim,-99,99);
+    a.impact=boundedInt(s.impact,a.impact,-99,99);
+  } else if(type === "rival" || type === "ship"){
+    const frame=type==="ship"?own(SHIP_FRAMES,s.frame,"Cutter"):own(RIVAL_FRAMES,s.frame,"Raider");
+    a.max+=frame.hp; a.guard+=frame.guard; a.aim+=frame.aim; a.impact+=frame.impact;
+    if(type==="ship"){
+      Object.assign(a,{minimumHands:frame.hands,cargo:frame.cargo,provisions:frame.provisions,mounts:frame.mounts,cost:frame.cost});
+      const hands=boundedInt(s.hands,2,0,100);
+      a.understaffed=hands<frame.hands; a.drifting=hands===0;
+      if(a.understaffed) a.aim-=2;
+    } else {
+      const rate=[25,50,75].includes(s.morale)?s.morale:50;
+      a.moraleThreshold=Math.ceil(a.max*rate/100);
+    }
+  } else if(type === "sailor") {
+    a.max+=boundedInt(s.hp?.growth,0,-(level-1),level-1);
+    if(level>=11 && ["Warden","Surgeon"].includes(s.role)) a.max+=2;
+    if(s.role==="Pilot") a.guard+=2;
+    if(s.role==="Lookout") a.aim+=2;
+  }
+  if(type!=="ship") a.guard-=boundedInt(s.armourLoad,0,0,2);
+  a.current=boundedInt(s.hp?.value,a.max,0,a.max);
+  return a;
+}
+function approachResult(total,dc){
+  return total>=dc?"Success":total>=dc-2?"Success at the stated cost, if accepted":"Failure; the stated cost applies";
+}
+function strikeResult(d20,total,guard){
+  if(d20===1) return "Miss";
+  if(d20===20) return "Critical hit";
+  if(!Number.isFinite(guard)) return "Compare to Guard";
+  return total>=guard?"Hit":"Miss";
+}
+function impactProfile(type,s,d20=null,distance=0){
+  if(type==="creature"){
+    const modifier=derive(type,s).impact+(Number(d20)===20?3:0);
+    return {name:s.strike||"Creature strike",die:6,range:"Confirm printed reach",restrictions:"Apply the creature’s printed feature and traits manually.",modifier,formula:formula(6,modifier)};
+  }
+  const key=type==="ship"?"cannon":s.weapon;
+  const weapon=own(WEAPONS,key,type==="ship"?"cannon":"cutlass");
+  const stats=derive(type,s);
+  const baseRoll=boundedInt(d20,0,0,20);
+  let modifier=stats.impact;
+  if(key==="unarmed") modifier-=2;
+  if(key==="pike" && distance===1) modifier--;
+  if(baseRoll===20) modifier+=3;
+  if(type==="sailor" && baseRoll>=2){
+    if(s.role==="Striker") modifier+=baseRoll>=12?2:1;
+    if(s.role==="Corsair" && baseRoll>=16) modifier+=4;
+  }
+  const die=(type==="rival" && weapon.die>0)?6:weapon.die;
+  return {...weapon,die,modifier,formula:die?formula(die,modifier):null};
+}
+function legalDistance(type,s,distance){
+  if(type==="ship") return distance===1;
+  if(type==="creature") return true;
+  switch(s.weapon) {
+    case "pike": return distance===0||distance===1;
+    case "longRifle": return distance===1||distance===2;
+    case "deckPistol": case "reefBow": case "signalGun": case "lineHarpoon":
+    case "throwingIrons": case "weightedNet": case "claySling": return distance===1;
+    default: return distance===0;
+  }
+}
+function effectiveAim(type,s,{distance=0,pulse=false}={}){
+  return derive(type,s).aim - (s.weapon==="longRifle" && distance===2 ? 2 : 0) + (type==="sailor" && pulse ? 2 : 0);
+}
+function preservedHP(type,before,after) {
+  const b=derive(type,before), a=derive(type,after);
+  if(b.current===0) return 0;
+  return Math.max(1,Math.min(a.max,a.max-(b.max-b.current)));
+}
+
+
+const ROLE_EDGES=Object.freeze({
+  Striker:"On a hit, +1 impact (+2 when the d20 shows 12 or more).",
+  Lookout:"+2 Aim.",
+  Warden:"Reduce incoming impact by 1, minimum 1. Gain +2 maximum HP at level 11.",
+  Surgeon:"After hitting an active foe with a strike, recover 2 HP up to maximum. Gain +2 maximum HP at level 11.",
+  Corsair:"On a hit with a natural 16–20, +4 impact; stacks with a natural 20.",
+  Pilot:"+2 Guard."
+});
+const MEMORIES=Object.freeze({
+  Human:"Harbour networks",Ribbonfin:"Reef gardens",Tidekin:"Currents & pressure",Giant:"Weight & leverage",
+  Cloudwing:"Wind & high places","Serpent Isles":"Animal tells",Cyborg:"Moving parts",
+  Spanhand:"Lines & rigging","Causeway Strider":"Soft ground & shallows"
+});
+const TRADES=Object.freeze({
+  Helmhand:"Keep your footing; steer through a reef.",Gunner:"Read a firing lane; check a jammed mount.",
+  Rigger:"Free a snagged ally; secure storm rigging.",Shipwright:"Brace a barricade; repair the hull.",
+  Signalhand:"Pass an order in a melee; relay a signal in fog.","Deck medic":"Assess wounds under fire; treat injuries at sea.",
+  "Boarding hand":"Force a hatch; secure a crossing line.",Quartermaster:"Find usable gear; secure shifting cargo."
+});
+const FREE_WEAPONS=Object.freeze({
+  dockKnife:1,boardingHook:1,cutlass:1,rescueAxe:1,brassKnuckles:1,deckPistol:1,reefBow:2,throwingIrons:1,weightedNet:2,claySling:1
+});
+const item=(name,limit)=>({name,...(limit?{uses:limit,maxUses:limit}:{})});
+const PACKS=Object.freeze({
+  basic:{name:"Free weapon + travelling kit",weapon:null,slots:null,cost:0,gear:[]},
+  lock:{name:"Lock keeper",weapon:"boardingHook",slots:5,cost:6,gear:[item("Canvas jack"),item("Hemp line"),item("Clean wraps",2)]},
+  reef:{name:"Reef scout",weapon:"reefBow",slots:6,cost:6,gear:[item("Climbing spurs"),item("Chalk reel"),item("Oil lantern")]},
+  medic:{name:"Deck medic",weapon:"dockKnife",slots:4,cost:6,gear:[item("Clean wraps",2),item("Salve tin",2)]},
+  salvage:{name:"Salvager",weapon:"rescueAxe",slots:4,cost:6,gear:[item("Salvage magnet"),item("Sounding lead")]},
+  courier:{name:"Courier",weapon:"deckPistol",slots:4,cost:6,gear:[item("Festival mask"),item("Decoy case")]}
+});
+const APPROACHES=Object.freeze([
+  [3,2,1],[3,1,2],[2,3,1],[1,3,2],[2,1,3],[1,2,3]
+].map(a=>Object.freeze(a)));
+const PORTS=Object.freeze(["Bellweather Quay","Pearlstep","Grand Choclata","Haraz","Glasswake","Cinderline"]);
+const DEFAULT_BUILD=Object.freeze({
+  name:"",origin:"Human",homePort:"",rival:"",role:"Pilot",trade:"Helmhand",customTrade:"",
+  approaches:"2,3,1",pack:"basic",weapon:"cutlass"
+});
+const tidy=(x,n)=>String(x??"").trim().slice(0,n);
+const requireChoice=(list,k,label)=>{if(!list.includes(k))throw Error(`Choose a valid ${label}.`);return k;};
+const pick=(arr,rng)=>arr[Math.min(arr.length-1,Math.max(0,Math.floor(rng()*arr.length)))];
+function randomBuild(rng=Math.random) {
+  const name=pick(["Ari","Cato","Ena","Iri","Lio","Nell","Rima","Tavi","Vela","Yara"],rng);
+  const family=pick(["Bell","Dusk","Flint","Quill","Reed","Shore","Tern","Tide","Venn","Wick"],rng);
+  return {
+    ...DEFAULT_BUILD,name:`${name} ${family}`,
+    origin:pick(ORIGINS,rng),homePort:pick(PORTS,rng),role:pick(ROLES,rng),trade:pick(Object.keys(TRADES),rng),
+    rival:pick(["A dock clerk with a disputed permit","A former shipmate owed a favour","A pilot competing for the same berth","A rival salvager claiming an old wreck"],rng),
+    approaches:pick(APPROACHES,rng).join(","),pack:pick(Object.keys(PACKS),rng),weapon:pick(Object.keys(FREE_WEAPONS),rng)
+  };
+}
+function normalizeBuild(input) {
+  const b={...DEFAULT_BUILD,...input};
+  b.name=tidy(b.name,80);
+  if(!b.name)throw Error("Give your sailor a name.");
+  b.origin=requireChoice(ORIGINS,b.origin,"origin");
+  b.role=requireChoice(ROLES,b.role,"role");
+  b.homePort=tidy(b.homePort,100); b.rival=tidy(b.rival,160);
+  const trade=b.trade==="custom"?tidy(b.customTrade,80):requireChoice(Object.keys(TRADES),b.trade,"trade");
+  if(!trade)throw Error("Name your custom trade.");
+  const parts=String(b.approaches).split(",").map(Number);
+  const approaches={drive:parts[0],sense:parts[1],voice:parts[2]};
+  if(parts.length!==3||!validApproaches(approaches))throw Error("Allocate +3, +2 and +1 exactly once each.");
+  const packKey=requireChoice(Object.keys(PACKS),b.pack,"equipment pack");
+  const pack=PACKS[packKey];
+  const weapon=pack.weapon??requireChoice(Object.keys(FREE_WEAPONS),b.weapon,"free weapon");
+  const cost=pack.cost, slots=pack.slots??(FREE_WEAPONS[weapon]+1);
+  const equipment=[item(WEAPONS[weapon].name),item("Travelling kit",1),...pack.gear].map(entry=>({...entry}));
+  const gear=equipment.map(x=>x.uses?`${x.name} (${x.uses} ${x.uses===1?"use":"uses"})`:x.name).join(", ");
+  const notes=[b.homePort&&`Home port: ${b.homePort}`,b.rival&&`Rival: ${b.rival}`,
+    `Origin memory: ${MEMORIES[b.origin]} (+2 once per voyage on a fitting approach check; replaces trade or help).`,
+    `Starting equipment — ${pack.name} (${slots}/6 slots): ${gear}.`].filter(Boolean).join("\n");
+  const system={level:1,hp:{value:24,growth:0},role:b.role,origin:b.origin,trade,approaches,weapon,
+    armourLoad:0,pulse:2,crowns:6-cost,notes};
+  return {name:b.name,type:"sailor",system,record:{pack:packKey,slots,cost,equipment,homePort:b.homePort,rival:b.rival}};
+}
+function buildPreview(build) {
+  const result=normalizeBuild(build);
+  const {system:s,record:r}=result;
+  return {...result,stats:derive("sailor",s),impact:impactProfile("sailor",s),pack:PACKS[r.pack]};
+}
+async function createSailor(build,ActorImpl,gameImpl) {
+  if(!gameImpl?.user?.can?.("ACTOR_CREATE")||!ActorImpl?.canUserCreate?.(gameImpl.user))
+    throw Error("Your Foundry role cannot create actors in this world. Ask the GM to enable Create New Actors.");
+  const {name,type,system,record}=normalizeBuild(build);
+  return ActorImpl.create({name,type,system,flags:{[gameImpl.system.id]:{characterCreation:record}}});
+}
+
+const pane=document.querySelector("#step"),nav=document.querySelector("nav"),status=document.querySelector("#status");
+const steps=["Identität","Rolle und Beruf","Ansätze","Ausrüstung","Übersicht"];
+const T={
+  Striker:"Frontkämpfer",Lookout:"Ausguck",Warden:"Beschützer",Surgeon:"Schiffsarzt",Corsair:"Korsar",Pilot:"Lotse",
+  Human:"Mensch",Giant:"Riese",Cyborg:"Cyborg","Serpent Isles":"Schlangeninseln",
+  Helmhand:"Steuermann",Gunner:"Kanonier",Rigger:"Takler",Shipwright:"Schiffszimmermann",Signalhand:"Signalmaat","Deck medic":"Sanitäter","Boarding hand":"Entermaat",Quartermaster:"Quartiermeister",
+  "Free weapon + travelling kit":"Gratiswaffe und Reiseset","Lock keeper":"Schleusenwächter","Reef scout":"Riffkundschafter","Salvager":"Bergungstaucher","Courier":"Kurier",
+  "Travelling kit":"Reiseset","Canvas jack":"Segeltuchjacke","Hemp line":"Hanfseil","Clean wraps":"Saubere Verbände","Climbing spurs":"Klettersporen","Chalk reel":"Kreideschnur","Oil lantern":"Öllaterne","Salve tin":"Salbendose","Salvage magnet":"Bergungsmagnet","Sounding lead":"Lotblei","Festival mask":"Festmaske","Decoy case":"Attrappenkoffer",
+  "Harbour networks":"Kontakte im Hafen","Reef gardens":"Riffgärten","Currents & pressure":"Strömungen und Wasserdruck","Weight & leverage":"Gewicht und Hebelkraft","Wind & high places":"Wind und Höhen","Animal tells":"Tierverhalten","Moving parts":"Mechanik","Lines & rigging":"Taue und Takelage","Soft ground & shallows":"Weicher Grund und Untiefen"};
+const edge={
+Striker:"Bei einem Treffer +1 Schaden; zeigt der W20 mindestens 12, stattdessen +2.",
+Lookout:"+2 auf Zielen.",Warden:"Erlittener Schaden sinkt um 1, auf mindestens 1. Ab Stufe 11 zusätzlich +2 maximale LP.",
+Surgeon:"Triffst du einen aktiven Gegner mit einem Angriff, erhältst du bis zu 2 LP zurück. Ab Stufe 11 zusätzlich +2 maximale LP.",
+Corsair:"Bei einem Treffer mit einer natürlichen 16–20: +4 Schaden. Der Bonus einer natürlichen 20 kommt dazu.",Pilot:"+2 auf Verteidigung."};
+const tradeExample={Helmhand:"Auf schwankenden Planken das Gleichgewicht halten oder durch ein Riff steuern.",Gunner:"Eine Schussbahn einschätzen oder eine klemmende Lafette prüfen.",Rigger:"Festhängende Verbündete befreien oder die Takelage vor einem Sturm sichern.",Shipwright:"Eine Barrikade abstützen oder ein Leck im Rumpf reparieren.",Signalhand:"Im Handgemenge einen Befehl weitergeben oder im Nebel Signale übertragen.","Deck medic":"Unter Beschuss Wunden einschätzen oder Verletzungen auf See behandeln.","Boarding hand":"Eine Luke aufstemmen oder ein Sicherungsseil spannen.",Quartermaster:"Brauchbare Ausrüstung finden oder verrutschende Ladung sichern."};
+const weaponName={dockKnife:"Hafenmesser",boardingHook:"Enterhaken",cutlass:"Entermesser",rescueAxe:"Rettungsbeil",brassKnuckles:"Schlagring",deckPistol:"Deckpistole",reefBow:"Riffbogen",throwingIrons:"Wurfeisen",weightedNet:"Wurfnetz mit Gewichten",claySling:"Schleuder"};
+const rangeDe={"same zone":"gleiche Zone","one open link":"eine offene Verbindung"};
+const weaponNote={dockKnife:"Kein schwerer Angriff.",deckPistol:"Nachladen kostet deine Bewegung.",reefBow:"Beidhändig; nicht unter Wasser oder beim Klettern.",throwingIrons:"Drei Würfe.",weightedNet:"Fängt das Ziel ein, statt Schaden zu verursachen.",claySling:"Beidhändig; nur Standardangriff."};
+const debts=["Ein Hafenbeamter bestreitet deine Genehmigung.","Ein altes Crewmitglied hat noch einen Gefallen gut.","Eine Lotsin will denselben Liegeplatz.","Ein Bergungstaucher beansprucht das alte Wrack."];
+const t=(v)=>Object.hasOwn(T,v)?T[v]:v;
+const esc=(v)=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const select=(key,label,values,selected)=>`<label>${esc(label)}<select name="${key}">${values.map(([k,a])=>`<option value="${esc(k)}"${k===selected?" selected":""}>${esc(a)}</option>`).join("")}</select></label>`;
+const input=(key,label,value,attrs="")=>`<label>${esc(label)}<input name="${key}" value="${esc(value)}" ${attrs}></label>`;
+const ref=(label,value)=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
+const plus=(n)=>n>=0?"+"+n:n;
+let state={...DEFAULT_BUILD},step=0; 
+function sync(){
+ const custom=pane.querySelector('[name="customTrade"]');
+ if(custom)custom.closest("label").hidden=pane.querySelector('[name="trade"]').value!=="custom";
+ const weapon=pane.querySelector('[name="weapon"]');
+ if(weapon)weapon.disabled=pane.querySelector('[name="pack"]').value!=="basic";
+}
+function show(focus=false){
+ let html="";
+ if(step===0)html=`<p class="lead">Deine Herkunft schenkt dir eine Erinnerung: Einmal pro Reise gibt sie +2 auf eine passende Probe, statt eines Berufs- oder Hilfebonus.</p>
+ ${input("name","Name",state.name,'maxlength="80" required autocomplete="off"')}
+ ${select("origin","Herkunft",ORIGINS.map(x=>[x,t(x)+" · "+t(MEMORIES[x])]),state.origin)}
+ ${input("homePort","Heimathafen (optional)",state.homePort,'maxlength="100" list="ports"')}
+ <datalist id="ports">${PORTS.map(x=>`<option value="${esc(x)}"></option>`).join("")}</datalist>
+ ${input("rival","Rivalen oder alte Schuld (optional)",state.rival,'maxlength="160"')}`;
+ if(step===1)html=`<p class="lead">Deine Rolle gibt dir auf Stufe 1 einen Vorteil. Ein passender Beruf gibt +2 auf eine Ansatzprobe, aber nicht auf Zielen, Verteidigung oder Schaden.</p>
+ ${select("role","Rolle",ROLES.map(x=>[x,t(x)]),state.role)}
+ <details><summary>Die sechs Rollenvorteile vergleichen</summary><dl>${ROLES.map(x=>ref(t(x),edge[x])).join("")}</dl></details>
+ ${select("trade","Bordberuf",[...Object.keys(TRADES).map(x=>[x,t(x)]),["custom","Eigener Beruf"]],state.trade)}
+ ${input("customTrade","Name des Berufs",state.customTrade,'maxlength="80"')}
+ <details><summary>Beispiele für die Bordberufe</summary><dl>${Object.keys(TRADES).map(x=>ref(t(x),tradeExample[x])).join("")}</dl></details>`;
+ if(step===2)html=`<p class="lead">Vergib +3, +2 und +1 jeweils genau einmal. Tatkraft steht für Kraft und Ausdauer, Gespür für Handwerk und Beobachtung, Stimme für Einfluss und Führung.</p>
+ ${select("approaches","Werteverteilung",APPROACHES.map(([a,b,c])=>[[a,b,c].join(","),`Tatkraft +${a} · Gespür +${b} · Stimme +${c}`]),state.approaches)}`;
+ if(step===3)html=`<p class="lead">Du erhältst eine kostenlose Waffe (Wert bis zu 4 Kronen) und ein Reiseset. Entweder behältst du deine 6 Kronen oder du kaufst davon ein Startpaket. Tragelimit: 6 Plätze.</p>
+ ${select("pack","Startpaket",Object.entries(PACKS).map(([k,p])=>[k,p.weapon?`${t(p.name)} · ${weaponName[p.weapon]} · ${p.slots}/6 Plätze`:t(p.name)]),state.pack)}
+ ${select("weapon","Waffe (nur bei Gratiswaffe und Reiseset)",Object.keys(FREE_WEAPONS).map(k=>[k,`${weaponName[k]} · ${FREE_WEAPONS[k]} Pl.`]),state.weapon)}
+ <details><summary>Startpakete vergleichen</summary><dl>${Object.values(PACKS).filter(p=>p.weapon).map(p=>ref(t(p.name),[weaponName[p.weapon],"Reiseset",...p.gear.map(i=>t(i.name)+(i.uses?` (×${i.uses})`:""))].join(", "))).join("")}</dl></details>`;
+ if(step===4){
+ const c=buildPreview(state),s=c.system,a=s.approaches;
+ html=`<h3>${esc(c.name)}</h3><p>${esc([t(s.origin),t(s.role),state.trade==="custom"?s.trade:t(s.trade)].join(" · "))}</p>
+ <dl class="stats">${[["Lebenspunkte",c.stats.max],["Verteidigung",c.stats.guard],["Zielen",plus(c.stats.aim)],["Pulse",s.pulse]].map(x=>"<div>"+ref(...x)+"</div>").join("")}</dl>
+ <dl>${ref("Ansätze",`Tatkraft +${a.drive}, Gespür +${a.sense}, Stimme +${a.voice}`)}
+ ${ref(weaponName[s.weapon],`${c.impact.formula?.replace("d","W")??"Kein Schadenswurf"} · ${rangeDe[c.impact.range]??c.impact.range}`)}${weaponNote[s.weapon]?ref("Waffenregel",weaponNote[s.weapon]):""}${ref("Rollenvorteil",edge[s.role])}
+ ${ref("Startpaket",`${t(c.pack.name)} · ${c.record.slots}/6 Plätze · ${s.crowns} Kronen übrig`)}
+ ${ref("Ausrüstung",c.record.equipment.map((item,i)=>(i===0?weaponName[s.weapon]:t(item.name))+(item.uses?` (×${item.uses})`:"")).join(", "))}
+ ${c.record.homePort?ref("Heimathafen",c.record.homePort):""}${c.record.rival?ref("Rivalen oder alte Schuld",c.record.rival):""}</dl>`;
+ }
+ pane.innerHTML=`<p class="eyebrow">Stufe 1 · Schritt ${step+1} von 5</p><h2 id="heading" tabindex="-1">${steps[step]}</h2>`+html;
+ document.querySelector("progress").value=step+1;
+ nav.innerHTML=(step?'<button type="button" data-act="back">Zurück</button>':'')+'<button type="button" data-act="random">Zufallsfigur</button>'+(step===4?'<button type="button" data-act="print">Bogen drucken</button>':'')+'<button type="button" class="primary" data-act="next">'+(step===4?'JSON herunterladen':'Weiter')+'</button>';
+ sync();if(focus)document.querySelector("#heading").focus();
+}
+function read(){for(const field of pane.querySelectorAll("input, select"))state[field.name]=field.value;}
+function act(action){
+ read();status.textContent="";
+ if(action==="random"){state={...randomBuild(),rival:pick(debts,Math.random)};step=4;show(true);return;}
+ if(action==="back"){step--;show(true);return;}
+ if(action==="print"){window.print();return;}
+ if(step===0&&!state.name.trim()){status.textContent="Gib deiner Figur zuerst einen Namen.";pane.querySelector('[name="name"]').focus();return;}
+ if(step===1&&state.trade==="custom"&&!state.customTrade.trim()){status.textContent="Gib deinem eigenen Beruf einen Namen.";pane.querySelector('[name="customTrade"]').focus();return;}
+ if(step<4){step++;show(true);return;}
+ try{
+  const {name,type,system,record}=normalizeBuild(state);
+  const data={name,type,system,flags:{"kanoria-tides":{characterCreation:record}}};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const link=document.createElement("a");link.href=url;link.download=(name.replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"kanoria-figur")+".json";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent="Die JSON-Datei wurde zum Download bereitgestellt.";
+ }catch(e){status.textContent="Export nicht möglich. Prüfe deine Angaben.";}
+}
+pane.addEventListener("change",sync);
+pane.addEventListener("keydown",event=>{if(event.key==="Enter"&&event.target.matches("input")){event.preventDefault();act("next");}});
+nav.addEventListener("click",event=>{const action=event.target.closest("[data-act]")?.dataset.act;if(action)act(action);});
+show();
+</script></body></html>
