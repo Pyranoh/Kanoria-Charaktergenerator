@@ -37,12 +37,13 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
  <p id="repair-status" role="status"></p>
 </details>
 <noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
-<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer></main>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe im Spieltest · Professions playtest (DE / EN)</a></p></main>
 <script src="./assets/pdf-lib.bundle.js" defer></script>
 <script src="./assets/sailor-record.js" defer></script>
 <script src="./assets/portrait-pdf.js?v=1.5.1" defer></script>
 <script src="./assets/mana-l1.js?v=1.6.0" defer></script>
 <script src="./assets/career-reference.js?v=1.5.1" defer></script>
+<script src="./assets/professions-playtest.js" defer></script>
 <script src="./assets/career-pdf.js?v=1.5.1" defer></script>
 <script src="./assets/mana-sheet.js" defer></script>
 <script>
@@ -186,6 +187,7 @@ const MEMORIES=Object.freeze({
   Spanhand:"Lines & rigging","Causeway Strider":"Soft ground & shallows"
 });
 const TRADES=Object.freeze({
+  Technician:"Diagnose a machine or recovered device.",Cook:"Prepare a sustaining meal.",
   Helmhand:"Keep your footing; steer through a reef.",Gunner:"Read a firing lane; check a jammed mount.",
   Rigger:"Free a snagged ally; secure storm rigging.",Shipwright:"Brace a barricade; repair the hull.",
   Signalhand:"Pass an order in a melee; relay a signal in fog.","Deck medic":"Assess wounds under fire; treat injuries at sea.",
@@ -219,7 +221,7 @@ function randomBuild(rng=Math.random) {
   const family=pick(["Bell","Dusk","Flint","Quill","Reed","Shore","Tern","Tide","Venn","Wick"],rng);
   return {
     ...DEFAULT_BUILD,name:`${name} ${family}`,
-    origin:pick(ORIGINS,rng),homePort:pick(PORTS,rng),role:pick(ROLES,rng),trade:pick(Object.keys(TRADES),rng),
+    origin:pick(ORIGINS,rng),homePort:pick(PORTS,rng),role:pick(ROLES,rng),trade:pick(professionKeys(),rng),
     rival:pick(["A dock clerk with a disputed permit","A former shipmate owed a favour","A pilot competing for the same berth","A rival salvager claiming an old wreck"],rng),
     approaches:pick(APPROACHES,rng).join(","),pack:pick(Object.keys(PACKS),rng),weapon:pick(Object.keys(FREE_WEAPONS),rng)
   };
@@ -277,7 +279,14 @@ Lookout:"+2 auf Zielen.",Warden:"Erlittener Schaden sinkt um 1, auf mindestens 1
 Surgeon:"Triffst du einen aktiven Gegner mit einem Angriff, erhältst du bis zu 2 LP zurück. Ab Stufe 11 zusätzlich +2 maximale LP.",
 Corsair:"Bei einem Treffer mit einer natürlichen 16–20: +4 Schaden. Der Bonus einer natürlichen 20 kommt dazu.",Pilot:"+2 auf Verteidigung."};
 const careerRules=()=>globalThis.KANORIA_CAREERS??{};
-const careerFor=build=>careerRules()[build.trade==="custom"?build.customTechnique:build.trade]??null;
+const professions=()=>globalThis.KANORIA_PROFESSIONS??{};
+const professionKeys=()=>Object.keys(professions());
+const professionName=(key,lang="de")=>professions()[key]?.name?.[lang]??t(key);
+const careerFor=build=>{
+ const key=build.trade==="custom"?build.customTechnique:build.trade;
+ const p=professions()[key];
+ return p?{trade:p.name.de,title:p.technique.de.split(". ")[0],trigger:"Optionaler Spieltest: eine Technik pro Figur und Szene.",effect:p.description.de+" "+p.technique.de,example:p.example.de}:careerRules()[key]??null;
+};
 const weaponName={dockKnife:"Hafenmesser",boardingHook:"Enterhaken",cutlass:"Entermesser",rescueAxe:"Rettungsbeil",brassKnuckles:"Schlagring",deckPistol:"Deckpistole",reefBow:"Riffbogen",throwingIrons:"Wurfeisen",weightedNet:"Wurfnetz mit Gewichten",claySling:"Schleuder"};
 const rangeDe={"same zone":"gleiche Zone","one open link":"eine offene Verbindung"};
 const weaponNote={dockKnife:"Kein schwerer Angriff.",deckPistol:"Nachladen kostet deine Bewegung.",reefBow:"Beidhändig; nicht unter Wasser oder beim Klettern.",throwingIrons:"Drei Würfe.",weightedNet:"Fängt das Ziel ein, statt Schaden zu verursachen.",claySling:"Beidhändig; nur Standardangriff."};
@@ -290,11 +299,11 @@ const ref=(label,value)=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
 const plus=(n)=>n>=0?"+"+n:n;
 let state={...DEFAULT_BUILD,magicOption:"off"},step=0; 
 function careerTechniqueCard(row){
- return row?`<h3>${esc(row.title)}</h3><dl>${ref("Auslöser und Kosten",row.trigger)}${ref("Wirkung",row.effect)}${ref("Beispiele",row.example)}</dl>`:"";
+ return row?`<h3>${esc(row.trade)} · ${esc(row.title)}</h3><dl>${ref("Auslöser und Kosten",row.trigger)}${ref("Wirkung",row.effect)}${ref("Beispiele",row.example)}</dl>`:"";
 }
 function careerComparison(){
  return `<details class="career-compare"><summary>Alle acht Berufstechniken vergleichen</summary>
- ${Object.values(careerRules()).map(row=>`<details><summary>${esc(row.trade)} · ${esc(row.title)}</summary>${careerTechniqueCard(row)}</details>`).join("")}</details>`;
+ ${professionKeys().map(key=>careerFor({trade:key})).map(row=>`<details><summary>${esc(row.trade)} · ${esc(row.title)}</summary>${careerTechniqueCard(row)}</details>`).join("")}</details>`;
 }
 function syncCareer(){
  const trade=pane.querySelector('[name="trade"]');if(!trade)return;
@@ -382,7 +391,7 @@ function show(focus=false){
  if(step===1)html=`<p class="lead">Deine Rolle gibt dir auf Stufe 1 einen Vorteil. Erkläre vor einer passenden eigenen Ansatzprobe, wie dir dein Beruf hilft: an Land, am Steuer, im Gefecht oder bei anderer Arbeit. Dafür gibt es +2 statt Hilfe oder Herkunftserinnerung, nie auf Angriff, Verteidigung, Schaden oder Heilung.</p>
  ${select("role","Rolle",ROLES.map(x=>[x,t(x)]),state.role)}
  <details><summary>Die sechs Rollenvorteile vergleichen</summary><dl>${ROLES.map(x=>ref(t(x),edge[x])).join("")}</dl></details>
- ${select("trade","Bordberuf",[...Object.keys(TRADES).map(x=>[x,t(x)]),["custom","Eigener Beruf"]],state.trade)}
+ ${select("trade","Beruf (Spieltest)",[...professionKeys().map(x=>[x,professionName(x)]),...(["Boarding hand","Quartermaster"].includes(state.trade)?[[state.trade,t(state.trade)]]:[]),["custom","Eigener Beruf"]],state.trade)}
  ${input("customTrade","Name des Berufs",state.customTrade,'maxlength="80"')}
  ${select("customTechnique","Ähnlichste Technik (optional)",[["","Am Spieltisch entscheiden"],...Object.entries(careerRules()).map(([k,row])=>[k,`${row.trade} · ${row.title}`])],state.customTechnique)}
  <section class="career-rules" aria-label="Berufstechnik"><p><strong>Eine Berufstechnik pro Figur und Szene.</strong> Weitere Berufe geben keinen weiteren Einsatz. Pro Auslöser zählt höchstens eine Technik; dieselbe Technik kann denselben Gegenstand, Durchgang oder Patienten crewweit nur einmal je Szene betreffen.</p>
@@ -397,7 +406,7 @@ function show(focus=false){
  if(step===MAGIC_STEP)html=magicEditor();
  if(step===FINAL_STEP){
  const c=buildPreview(state),s=c.system,a=s.approaches;
- html=`<h3>${esc(c.name)}</h3><p>${esc([t(s.origin),t(s.role),state.trade==="custom"?s.trade:t(s.trade)].join(" · "))}</p>
+ html=`<h3>${esc(c.name)}</h3><p>${esc([t(s.origin),t(s.role),state.trade==="custom"?s.trade:professionName(s.trade)].join(" · "))}</p>
  <dl class="stats">${[["Lebenspunkte",c.stats.max],["Verteidigung",c.stats.guard],["Zielen",plus(c.stats.aim)],["Pulse",s.pulse]].map(x=>"<div>"+ref(...x)+"</div>").join("")}</dl>
  <dl>${ref("Ansätze",`Tatkraft +${a.drive}, Gespür +${a.sense}, Stimme +${a.voice}`)}
  ${ref(weaponName[s.weapon],`${c.impact.formula?.replace("d","W")??"Kein Schadenswurf"} · ${rangeDe[c.impact.range]??c.impact.range}`)}${weaponNote[s.weapon]?ref("Waffenregel",weaponNote[s.weapon]):""}${ref("Rollenvorteil",edge[s.role])}
@@ -416,7 +425,7 @@ function read(){for(const field of pane.querySelectorAll("input[name], select[na
 const pdfDraft={};
 function basePdfValues(build){
  const c=buildPreview(build),s=c.system,a=s.approaches, canvas=build.pack==="lock";
- const values={name:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:s.trade,careerTechnique:careerFor(build)?.title??"",homePort:c.record.homePort,rival:c.record.rival,
+ const values={name:c.name,level:s.level,tier:c.stats.tier,role:s.role,origin:s.origin,trade:build.trade==="custom"?s.trade:professionName(s.trade),careerTechnique:careerFor(build)?.title??"",homePort:c.record.homePort,rival:c.record.rival,
  drive:plus(a.drive),sense:plus(a.sense),voice:plus(a.voice),aim:plus(c.stats.aim),guard:c.stats.guard,impact:plus(c.stats.impact),hp:c.stats.current,hpMax:c.stats.max,pulse:s.pulse,crowns:s.crowns,
  roleEdge:ROLE_EDGES[s.role],memory:MEMORIES[s.origin]+" — +2 once per voyage on a fitting approach check, instead of help or trade.",
  weapon:WEAPONS[s.weapon].name,weaponReach:c.impact.range,weaponEffect:(c.impact.die?"1d"+c.impact.die:"No damage")+(c.impact.restrictions?" · "+c.impact.restrictions:""),
