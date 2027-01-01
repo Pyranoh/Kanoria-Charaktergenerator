@@ -474,6 +474,10 @@ function pdfSheetEditor(build){
 }
 // The portrait is private local state, never included in Foundry JSON or uploaded.
 let portrait=null, portraitRevision=0, portraitPending=false;
+let characterRevision=0, pdfExportRevision=0;
+function clearPortrait(){
+ portraitRevision++;portrait=null;portraitPending=false;
+}
 function syncPortraitStatus(){
  const btn=nav.querySelector('[data-act="pdf"]');if(btn)btn.disabled=portraitPending;
  pane.querySelector(".portrait-card")?.setAttribute("aria-busy",String(portraitPending));
@@ -540,8 +544,8 @@ async function decodePortrait(file){
   }finally{URL.revokeObjectURL(objectUrl);}
 }
 async function setPortrait(file){
+ if(!file)return;
  const generation=++portraitRevision;
- if(!file?.size)return;
  portraitPending=true;syncPortraitStatus();
  status.textContent="Porträt wird vorbereitet …";
  try{
@@ -553,11 +557,11 @@ async function setPortrait(file){
  }catch(e){if(generation===portraitRevision)status.textContent=e.message||"Dieses Bild konnte nicht geöffnet werden.";}
  finally{if(generation===portraitRevision){portraitPending=false;syncPortraitStatus();}}
 }
-async function makeSheetPdf(build){
+async function makeSheetPdf({vals,portraitJpeg,magic}){
  if(!globalThis.PDFLib||!globalThis.KANORIA_RECORD_B64)throw new Error("Originalbogen nicht geladen.");
  const buf=Uint8Array.from(atob(globalThis.KANORIA_RECORD_B64),c=>c.charCodeAt(0));
  const pdf=await PDFLib.PDFDocument.load(buf);
- const form=pdf.getForm(), vals={...basePdfValues(build),...pdfDraft}, font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+ const form=pdf.getForm(), font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
  const subset=new Set(font.getCharacterSet());
  // Preserve full Unicode field data. For glyphs unavailable in Helvetica, use a
  // fallback only in the default drawn appearance; PDF editors retain actual text.
@@ -574,9 +578,8 @@ async function makeSheetPdf(build){
  }
  form.updateFieldAppearances(font);
  for(const [field,raw] of backups)field.acroField.setValue(PDFLib.PDFHexString.fromText(raw));
- await globalThis.addKanoriaPortrait(pdf,portrait?.jpeg);
+ await globalThis.addKanoriaPortrait(pdf,portraitJpeg);
  await globalThis.addKanoriaCareerField(pdf,vals.careerTechnique);
- const magic=verifyMagic(build);
  if(magic)await globalThis.addKanoriaManaPage(pdf,magic);
  return pdf.save({updateFieldAppearances:false});
 }
@@ -588,7 +591,10 @@ function downloadLocal(payload,mime,name){
 function fileBase(name){return name.replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"kanoria-figur";}
 async function act(action){
  read();status.textContent="";
- if(action==="random"){for(const k of Object.keys(pdfDraft))delete pdfDraft[k];const wantsMagic=state.magicOption==="on";
+ if(action==="random"){
+  characterRevision++;
+  clearPortrait();
+  for(const k of Object.keys(pdfDraft))delete pdfDraft[k];const wantsMagic=state.magicOption==="on";
   state={...randomBuild(),rival:pick(debts,Math.random),magicOption:"off"};
   if(wantsMagic&&manaRows().length>1){
    const a=pick(manaRows(),Math.random), eligible=manaRows().filter(x=>x.id!==a.id&&(!a.family||x.family!==a.family));
@@ -597,7 +603,18 @@ async function act(action){
   step=FINAL_STEP;show(true);return;}
  if(action==="back"){step--;show(true);return;}
  if(action==="print"){window.print();return;}
- if(action==="pdf"){try{downloadLocal(await makeSheetPdf(state),"application/pdf",fileBase(state.name)+".pdf");status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";}catch{status.textContent="PDF-Export fehlgeschlagen.";}return;}
+ if(action==="pdf"){
+  if(portraitPending)return;
+  const character=characterRevision, exportId=++pdfExportRevision;
+  const isCurrent=()=>character===characterRevision&&exportId===pdfExportRevision;
+  try{
+   const snapshot={vals:{...basePdfValues(state),...pdfDraft},portraitJpeg:portrait?.jpeg,magic:verifyMagic(state)};
+   const filename=fileBase(state.name)+".pdf";
+   downloadLocal(await makeSheetPdf(snapshot),"application/pdf",filename);
+   if(isCurrent())status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";
+  }catch{if(isCurrent())status.textContent="PDF-Export fehlgeschlagen.";}
+  return;
+ }
  if(step===0&&!state.name.trim()){status.textContent="Gib deiner Figur zuerst einen Namen.";pane.querySelector('[name="name"]').focus();return;}
  if(step===1&&state.trade==="custom"&&!state.customTrade.trim()){status.textContent="Gib deinem eigenen Beruf einen Namen.";pane.querySelector('[name="customTrade"]').focus();return;}
  if(step===MAGIC_STEP){
@@ -630,7 +647,7 @@ pane.addEventListener("click",event=>{
   return;
  }
  if(!event.target.closest("[data-remove-portrait]"))return;
- portraitRevision++;portrait=null;portraitPending=false;refreshPortrait();syncPortraitStatus();
+ clearPortrait();refreshPortrait();syncPortraitStatus();
  pane.querySelector("#portrait-image")?.focus();
  status.textContent="Porträt entfernt.";
 });
