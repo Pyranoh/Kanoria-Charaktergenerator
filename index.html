@@ -37,7 +37,7 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
  <p id="repair-status" role="status"></p>
 </details>
 <noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
-<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe im Spieltest · Professions playtest (DE / EN)</a></p></main>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe und Techniken · Professions and techniques (DE / EN)</a></p></main>
 <script src="./assets/pdf-lib.bundle.js" defer></script>
 <script src="./assets/sailor-record.js" defer></script>
 <script src="./assets/portrait-pdf.js?v=1.5.1" defer></script>
@@ -446,7 +446,7 @@ function basePdfValues(build){
 const locations=[["head","Kopf"],["torso","Rumpf"],["rightArm","Rechter Arm"],["leftArm","Linker Arm"],["rightLeg","Rechtes Bein"],["leftLeg","Linkes Bein"]];
 const pdfFieldGroups=[
  ["Identität und Mannschaft",[
-  ["name","Figurenname",60],["pronouns","Pronomen",24],["level","Stufe",2],["tier","Tier",1],["role","Rolle",35],["origin","Herkunft",35],["trade","Bordberuf",45],["careerTechnique","Berufstechnik",60],["ship","Schiff oder Crew",52],["homePort","Heimathafen",44],["rival","Rivalen oder alte Schuld",44]]],
+  ["name","Figurenname",60],["pronouns","Pronomen",24],["level","Stufe",2],["tier","Tier",1],["role","Rolle",35],["origin","Herkunft",35],["trade","Beruf",45],["careerTechnique","Berufstechnik",60],["ship","Schiff oder Crew",52],["homePort","Heimathafen",44],["rival","Rivalen oder alte Schuld",44]]],
  ["Werte und laufende Optionen",[
   ["drive","Tatkraft",6],["sense","Gespür",6],["voice","Stimme",6],["aim","Zielen",6],["guard","Verteidigung",6],["impact","Stufenbonus auf Schaden",16],["hp","Aktuelle LP",5],["hpMax","Maximale LP",5],["pulse","Pulse (0–2)",1],["crowns","Geld (KR)",8],["speedNotes","Bewegungsnotizen",50],
   ["reactionReady","Reaktion bereit",0],["rescued","Rettung in dieser Szene benutzt",0],["memoryUsed","Herkunftserinnerung in dieser Reise benutzt",0],["roleEdge","Rollenvorteil",170],["memory","Herkunftserinnerung",165],["weapon","Gezogene Waffe",45],["weaponReach","Reichweite",18],["weaponEffect","Waffenwürfel, Effekt und Verschleiß",58],["gift","Mahlzeitbindung oder Gabe (falls vorhanden)",270]]],
