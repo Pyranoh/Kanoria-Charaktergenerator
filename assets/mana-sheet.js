@@ -41,7 +41,7 @@ globalThis.addKanoriaManaPage=async function(pdf,build){
   text(label,48,top+3,9,bold,teal);
  }
  const draft=build??{};
- text("TIDE OF ARANAMI",40,39,9,bold,teal);
+ text("TIDES OF ARANAMI",40,39,9,bold,teal);
  text("Magie & Mana",40,80,31,title);
  text("OPTIONALE REGELN  /  ZAUBERPROTOKOLL",40,100,9,bold,teal);
  page.drawLine({start:{x:40,y:H-112},end:{x:555,y:H-112},thickness:.8,color:teal});

@@ -2,7 +2,7 @@
 ((host)=>{
  "use strict";
  const name=x=>host.PDFLib.PDFName.of(x);
- const outputFiles={de:"character-print-DE.pdf?v=aranami",en:"character-print-EN.pdf?v=aranami"};
+ const outputFiles={de:"character-print-DE.pdf?v=aranami2",en:"character-print-EN.pdf?v=aranami2"};
  const templateBase=new URL(".",document.currentScript.src);
  const readTemplate=async lang=>{
    const response=await fetch(new URL(outputFiles[lang],templateBase),{credentials:"same-origin",cache:"force-cache"});
@@ -93,7 +93,7 @@
    if(pages.length!==4||form.getFields().length)throw Error("Falsche Aranami-Bogenvorlage.");
    pdf.catalog.set(name("KanoriaUnderwaterFormV1"),name(lang));
    pdf.catalog.set(name("Lang"),PDFString.of(lang));
-   pdf.setTitle(lang==="de"?"Tide of Aranami | Ausfüllbarer Charakterbogen":"Tide of Aranami | Fillable Character Sheet");
+   pdf.setTitle(lang==="de"?"Tides of Aranami | Ausfüllbarer Charakterbogen":"Tides of Aranami | Fillable Character Sheet");
    const font=await pdf.embedFont(StandardFonts.Helvetica),glyphs=new Set(font.getCharacterSet());
    const ink=rgb(.045,.15,.19), labelIndex=lang==="de"?1:2;
    for(const [i,group] of shape().pages.entries()){

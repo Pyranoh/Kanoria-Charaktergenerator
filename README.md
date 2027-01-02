@@ -1,4 +1,4 @@
-# Tide of Aranami · Charaktergenerator 1.6.0
+# Tides of Aranami · Charaktergenerator 1.6.0
 
 Eigenständiges Browser-Werkzeug für Spielfiguren der Stufe 1. Öffne `index.html` lokal oder auf GitHub Pages. Keine Installation oder Anmeldung erforderlich.
 
