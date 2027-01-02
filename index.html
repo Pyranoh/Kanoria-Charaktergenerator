@@ -610,7 +610,8 @@ async function act(action){
   try{
    const snapshot={vals:{...basePdfValues(state),...pdfDraft},portraitJpeg:portrait?.jpeg,magic:verifyMagic(state)};
    const filename=fileBase(state.name)+".pdf";
-   downloadLocal(await makeSheetPdf(snapshot),"application/pdf",filename);
+   const result=await makeSheetPdf(snapshot);
+   if(isCurrent())downloadLocal(result,"application/pdf",filename);
    if(isCurrent())status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";
   }catch{if(isCurrent())status.textContent="PDF-Export fehlgeschlagen.";}
   return;
