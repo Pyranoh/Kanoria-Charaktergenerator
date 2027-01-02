@@ -27,7 +27,7 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 <progress id="progress" max="6" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
 <details id="portrait-repair" class="pdf-editor">
  <summary>Porträt in vorhandener Kanoria-PDF ändern</summary>
- <p class="lead">Wähle deinen bereits ausgefüllten Kanoria-Originalbogen mit oder ohne Zauberprotokoll. Dein Bild wird proportional zugeschnitten und an das quadratische Feld angepasst. Bei älteren Bögen wird der Name auf Seite 2 ausgeblendet. Ist Seite 1 noch leer, übernimmt sie den vorhandenen Namen. Alle übrigen Formularwerte und die Originaldatei bleiben unverändert.</p>
+ <p class="lead">Wähle deinen ausfüllbaren Kanoria-Bogen. Das Bild wird quadratisch zugeschnitten. Die bearbeitbaren Felder bleiben erhalten. Die Originaldatei wird nicht überschrieben; externe PDF-Anmerkungen werden nicht in einen neu erzeugten Bogen übernommen.</p>
  <label for="repair-input-pdf"><span>Ausfüllbare Kanoria-PDF</span><input id="repair-input-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="repair-help"></label>
  <label for="repair-input-image"><span>Neues Porträt</span><input id="repair-input-image" type="file" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" aria-describedby="repair-help"></label>
  <p id="repair-help">Nur lokal: PDF bis 12 MB; JPG, PNG oder WebP bis 8 MB. Die Seite schickt deine Dateien nirgendwohin.</p>
@@ -37,9 +37,11 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
  <p id="repair-status" role="status"></p>
 </details>
 <noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
-<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, bearbeitbaren Originalbogen (zwei PDF-Seiten; mit Magieregeln kommt ein Zauberprotokoll hinzu) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe und Techniken · Professions and techniques (DE / EN)</a></p></main>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, neuen ausfüllbaren Unterwasserbogen (vier Seiten auf Deutsch oder Englisch) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe und Techniken · Professions and techniques (DE / EN)</a></p></main>
 <script src="./assets/pdf-lib.bundle.js" defer></script>
 <script src="./assets/sailor-record.js" defer></script>
+<script src="./assets/underwater-fields.js?v=1" defer></script>
+<script src="./assets/underwater-sheet.js?v=1" defer></script>
 <script src="./assets/portrait-pdf.js?v=1.5.1" defer></script>
 <script src="./assets/mana-l1.js?v=1.6.0" defer></script>
 <script src="./assets/career-reference.js?v=1.5.1" defer></script>
@@ -377,7 +379,7 @@ function syncMagic(){
 }
 function magicSummary(build){
  const m=verifyMagic(build);
- return m?`<section class="magic-summary" aria-label="Magie und Mana"><h3>Magie &amp; Mana · optional</h3><p><strong>Mana 3 / 3</strong> · Zwei bekannte und vorbereitete Formeln. Das PDF enthält eine dritte, ausfüllbare Seite.</p>${manaReadout(m.spells)}</section>`:"";
+ return m?`<section class="magic-summary" aria-label="Magie und Mana"><h3>Magie &amp; Mana · optional</h3><p><strong>Mana 3 / 3</strong> · Zwei bekannte und vorbereitete Formeln. Angaben zur Magie stehen auf Blatt 3 des ausfüllbaren Bogens.</p>${manaReadout(m.spells)}</section>`:"";
 }
 
 function show(focus=false){
@@ -417,7 +419,7 @@ function show(focus=false){
  }
  pane.innerHTML=`<p class="eyebrow">Stufe 1 · Schritt ${step+1} von ${steps.length}</p><h2 id="heading" tabindex="-1">${steps[step]}</h2>`+html;
  document.querySelector("progress").value=step+1;
- nav.innerHTML=(step?'<button type="button" data-act="back">Zurück</button>':'')+'<button type="button" data-act="random">Zufallsfigur</button>'+(step===FINAL_STEP?'<button type="button" data-act="print">Bogen drucken</button><button type="button" data-act="next">Foundry-JSON</button><button type="button" class="primary" data-act="pdf">Ausfüllbares PDF</button>':'')+(step===FINAL_STEP?'':'<button type="button" class="primary" data-act="next">Weiter</button>');
+ nav.innerHTML=(step?'<button type="button" data-act="back">Zurück</button>':'')+'<button type="button" data-act="random">Zufallsfigur</button>'+(step===FINAL_STEP?'<button type="button" data-act="print">Bogen drucken</button><button type="button" data-act="next">Foundry-JSON</button><button type="button" class="primary" data-act="pdf-de">PDF · Deutsch</button><button type="button" data-act="pdf-en">PDF · English</button>':'')+(step===FINAL_STEP?'':'<button type="button" class="primary" data-act="next">Weiter</button>');
  sync();syncMagic();syncPortraitStatus();if(focus)document.querySelector("#heading").focus();
 }
 function read(){for(const field of pane.querySelectorAll("input[name], select[name]"))state[field.name]=field.value;}
@@ -443,32 +445,30 @@ function basePdfValues(build){
  }
  return values;
 }
-const locations=[["head","Kopf"],["torso","Rumpf"],["rightArm","Rechter Arm"],["leftArm","Linker Arm"],["rightLeg","Rechtes Bein"],["leftLeg","Linkes Bein"]];
-const pdfFieldGroups=[
- ["Identität und Mannschaft",[
-  ["name","Figurenname",60],["pronouns","Pronomen",24],["level","Stufe",2],["tier","Tier",1],["role","Rolle",35],["origin","Herkunft",35],["trade","Beruf",45],["careerTechnique","Berufstechnik",60],["ship","Schiff oder Crew",52],["homePort","Heimathafen",44],["rival","Rivalen oder alte Schuld",44]]],
- ["Werte und laufende Optionen",[
-  ["drive","Tatkraft",6],["sense","Gespür",6],["voice","Stimme",6],["aim","Zielen",6],["guard","Verteidigung",6],["impact","Stufenbonus auf Schaden",16],["hp","Aktuelle LP",5],["hpMax","Maximale LP",5],["pulse","Pulse (0–2)",1],["crowns","Geld (KR)",8],["speedNotes","Bewegungsnotizen",50],
-  ["reactionReady","Reaktion bereit",0],["rescued","Rettung in dieser Szene benutzt",0],["memoryUsed","Herkunftserinnerung in dieser Reise benutzt",0],["roleEdge","Rollenvorteil",170],["memory","Herkunftserinnerung",165],["weapon","Gezogene Waffe",45],["weaponReach","Reichweite",18],["weaponEffect","Waffenwürfel, Effekt und Verschleiß",58],["gift","Mahlzeitbindung oder Gabe (falls vorhanden)",270]]],
- ["Talente und Bindungen",[
-  ["talent6","Stufe 6: Pfad / Talent (noch nicht freigeschaltet)",98],["talent11","Stufe 11: Pfad / Talent (noch nicht freigeschaltet)",98],["talent16","Stufe 16: Pfad / Talent (noch nicht freigeschaltet)",98],
-  ["keepsake","Andenken oder Bindung zur Crew",160],["promise","Versprechen oder bezahlter Preis",160]]],
- ["Trefferzonen und Wunden",[
-  ...locations.flatMap(([k,unit])=>[[`wound.${k}.ar`,unit+" · Rüstungswert",4],[`wound.${k}.grade`,unit+" · Wundgrad (0–III)",4],[`wound.${k}.stable`,unit+" · stabilisiert",0],[`wound.${k}.notes`,unit+" · Folgen und Notizen",57]])]],
- ["Rüstung und Widerstände",[
-  ["armor","Rüstung",36],["armorWear","Rüstung · Haltbarkeit aktuell / max.",13],["shield","Schild",32],["shieldWear","Schild · Haltbarkeit aktuell / max.",13],["accessory","Accessoire",42],["resistances","Resistenzen · Typ / Stärke / Grenze",72]]],
- ...Array.from({length:6},(_,i)=>[`Ausrüstung · Zeile ${i+1}`,[["item","Gegenstand",44],["qty","Anzahl",5],["slots","Plätze",5],["wear","Haltbarkeit aktuell / max.",14],["notes","Verwendung oder Notiz",50]].map(([k,l,n])=>[`gear.${i+1}.${k}`,l,n])]),
- ["Kontakt und Logbuch",[
-  ["slotsUsed","Belegte Plätze",4],["slotsMax","Maximale Plätze",4],["contact","Hafenkontakt und Treffpunkt",64],["log","Zustände, Vorräte oder nächster Hafen",285]]]
-];
+const pdfFieldGroups=()=>KANORIA_UNDERWATER_FIELDS.pages;
+function buildSheetValues(build,lang){
+ const normalized=normalizeBuild(build);
+ const s=normalized.system, key=build.trade==="custom"?build.customTechnique:build.trade;
+ const career=professions()[key], weapon=WEAPONS[s.weapon];
+ return KanoriaUnderwater.defaults({lang,vals:basePdfValues(build),magic:verifyMagic(build),localized:{
+   tradeEn:build.trade==="custom"?s.trade:professionName(s.trade,"en"),
+   edgeDe:edge[s.role],memoryDe:t(MEMORIES[s.origin]),
+   weaponDe:weaponName[s.weapon],weaponReachDe:rangeDe[weapon.range],
+   weaponEffectDe:weapon.die?"1W"+weapon.die:"Kein Schaden",
+   weaponNoteDe:weaponNote[s.weapon],weaponNoteEn:weapon.restrictions,
+   careerTitleEn:career?.technique.en.split(". ")[0],
+   careerUseDe:career?.technique.de.slice((career?.technique.de.indexOf(". ")??-2)+2),
+   careerUseEn:career?.technique.en.slice((career?.technique.en.indexOf(". ")??-2)+2)
+ }});
+}
+const pdfGroupTitles=["Figur und Spielwerte","Kampf und Ausrüstung","Magie und Rituale","Beruf und Geschichte"];
 function pdfSheetEditor(build){
- const defaults=basePdfValues(build);
- return `<details id="pdf-editor" class="pdf-editor"><summary>Originalbogen vollständig bearbeiten</summary>
- <p class="lead">Die Werte deiner Figur sind vorausgefüllt. Freie Felder wie Pronomen, Versprechen und Hafenkontakte kannst du ergänzen. Unbenutzte Fähigkeiten, spätere Talente und leere Inventarzeilen dürfen leer bleiben. Änderungen hier gelten nur für das PDF, nicht für Foundry-JSON.</p>
- ${pdfFieldGroups.map(([group,fields])=>`<details><summary>${esc(group)}</summary>${fields.map(([name,label,max])=>{
+ const defaults=buildSheetValues(build,"de");
+ return `<details id="pdf-editor" class="pdf-editor"><summary>Unterwasserbogen vor dem Export bearbeiten</summary>
+ <p class="lead">Die Werte deiner Figur stehen schon im Bogen. Ergänze weitere Angaben hier oder direkt in der ausfüllbaren PDF. Änderungen hier gelten nur für die PDF, nicht für Foundry-JSON.</p>
+ ${pdfFieldGroups().map((fields,index)=>`<details><summary>${esc(pdfGroupTitles[index])}</summary>${fields.map(([name,label,, ,max=80,multi=false])=>{
   const val=pdfDraft[name]??defaults[name]??"";
-  if(!max)return `<label class="pdf-check"><span>${esc(label)}</span><input type="checkbox" data-pdf-field="${esc(name)}"${val?" checked":""}></label>`;
-  if(max>=98)return `<label><span>${esc(label)}</span><textarea rows="2" maxlength="${max}" data-pdf-field="${esc(name)}">${esc(String(val).slice(0,max))}</textarea></label>`;
+  if(multi)return `<label><span>${esc(label)}</span><textarea rows="2" maxlength="${max}" data-pdf-field="${esc(name)}">${esc(String(val).slice(0,max))}</textarea></label>`;
   return `<label><span>${esc(label)}</span><input maxlength="${max}" data-pdf-field="${esc(name)}" value="${esc(String(val).slice(0,max))}"></label>`;
  }).join("")}</details>`).join("")}</details>`;
 }
@@ -479,7 +479,7 @@ function clearPortrait(){
  portraitRevision++;portrait=null;portraitPending=false;
 }
 function syncPortraitStatus(){
- const btn=nav.querySelector('[data-act="pdf"]');if(btn)btn.disabled=portraitPending;
+ for(const btn of nav.querySelectorAll('[data-act^="pdf-"]'))btn.disabled=portraitPending;
  pane.querySelector(".portrait-card")?.setAttribute("aria-busy",String(portraitPending));
 }
 function portraitEditor(){
@@ -557,31 +557,9 @@ async function setPortrait(file){
  }catch(e){if(generation===portraitRevision)status.textContent=e.message||"Dieses Bild konnte nicht geöffnet werden.";}
  finally{if(generation===portraitRevision){portraitPending=false;syncPortraitStatus();}}
 }
-async function makeSheetPdf({vals,portraitJpeg,magic}){
- if(!globalThis.PDFLib||!globalThis.KANORIA_RECORD_B64)throw new Error("Originalbogen nicht geladen.");
- const buf=Uint8Array.from(atob(globalThis.KANORIA_RECORD_B64),c=>c.charCodeAt(0));
- const pdf=await PDFLib.PDFDocument.load(buf);
- const form=pdf.getForm(), font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
- const subset=new Set(font.getCharacterSet());
- // Preserve full Unicode field data. For glyphs unavailable in Helvetica, use a
- // fallback only in the default drawn appearance; PDF editors retain actual text.
- const backups=[];
- for(const field of form.getFields()){
-  const key=field.getName(), v=vals[key];
-  if(v==null)continue;
-  if(field instanceof PDFLib.PDFCheckBox){v?field.check():field.uncheck();continue;}
-  if(!(field instanceof PDFLib.PDFTextField))continue;
-  const max=field.getMaxLength(), raw=max?String(v).slice(0,max):String(v);
-  const display=Array.from(raw).map(ch=>subset.has(ch.codePointAt(0))||ch==="\n"||ch==="\r"?ch:(ch.normalize("NFKD").replace(/\p{M}/gu,"").split("").filter(c=>subset.has(c.codePointAt(0))).join("")||"?")).join("");
-  field.setText(display);
-  if(raw!==display)backups.push([field,raw]);
- }
- form.updateFieldAppearances(font);
- for(const [field,raw] of backups)field.acroField.setValue(PDFLib.PDFHexString.fromText(raw));
- await globalThis.addKanoriaPortrait(pdf,portraitJpeg);
- await globalThis.addKanoriaCareerField(pdf,vals.careerTechnique);
- if(magic)await globalThis.addKanoriaManaPage(pdf,magic);
- return pdf.save({updateFieldAppearances:false});
+async function makeSheetPdf(snapshot){
+ if(!globalThis.PDFLib||!globalThis.KanoriaUnderwater)throw Error("Neuer Bogen nicht geladen.");
+ return KanoriaUnderwater.make(snapshot);
 }
 function downloadLocal(payload,mime,name){
  const url=URL.createObjectURL(new Blob([payload],{type:mime}));
@@ -603,13 +581,14 @@ async function act(action){
   step=FINAL_STEP;show(true);return;}
  if(action==="back"){step--;show(true);return;}
  if(action==="print"){window.print();return;}
- if(action==="pdf"){
+ if(action==="pdf-de"||action==="pdf-en"){
   if(portraitPending)return;
   const character=characterRevision, exportId=++pdfExportRevision;
   const isCurrent=()=>character===characterRevision&&exportId===pdfExportRevision;
   try{
-   const snapshot={vals:{...basePdfValues(state),...pdfDraft},portraitJpeg:portrait?.jpeg,magic:verifyMagic(state)};
-   const filename=fileBase(state.name)+".pdf";
+   const lang=action==="pdf-de"?"de":"en";
+   const snapshot={vals:{...buildSheetValues(state,lang),...pdfDraft},portraitJpeg:portrait?.jpeg,lang};
+   const filename=fileBase(state.name)+"-Kanoria-"+lang.toUpperCase()+".pdf";
    const result=await makeSheetPdf(snapshot);
    if(isCurrent())downloadLocal(result,"application/pdf",filename);
    if(isCurrent())status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";
@@ -672,7 +651,7 @@ async function repairPortrait(withImage){
  try{
   if(pdf.size>12*1024*1024)throw Error("Die PDF darf höchstens 12 MB groß sein.");
   const jpeg=withImage?(await decodePortrait(pic)).jpeg:null;
-  const data=await globalThis.replaceKanoriaPortrait(new Uint8Array(await pdf.arrayBuffer()),jpeg);
+  const data=await globalThis.KanoriaUnderwater.repair(new Uint8Array(await pdf.arrayBuffer()),jpeg,globalThis.replaceKanoriaPortrait);
   downloadLocal(data,"application/pdf",fileBase(pdf.name.replace(/\.pdf$/i,""))+(withImage?"-mit-Portraet.pdf":"-ohne-Portraet.pdf"));
   repairStatus.textContent="Die aktualisierte PDF ist zum Download bereit. Der bisherige Bogen wurde nicht überschrieben.";
  }catch(e){
