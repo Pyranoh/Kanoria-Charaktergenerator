@@ -41,7 +41,7 @@ globalThis.addKanoriaManaPage=async function(pdf,build){
   text(label,48,top+3,9,bold,teal);
  }
  const draft=build??{};
- text("OCEAN SOVEREIGNS  /  KANORIA",40,39,9,bold,teal);
+ text("TIDE OF ARANAMI",40,39,9,bold,teal);
  text("Magie & Mana",40,80,31,title);
  text("OPTIONALE REGELN  /  ZAUBERPROTOKOLL",40,100,9,bold,teal);
  page.drawLine({start:{x:40,y:H-112},end:{x:555,y:H-112},thickness:.8,color:teal});
@@ -71,7 +71,7 @@ globalThis.addKanoriaManaPage=async function(pdf,build){
   fill("Wirkung oder Notizen aus dem Atlas","effect"+k,"",40,at+151,515,29,170,true);
   fill("Zaubernotiz","notes"+k,"",40,at+195,515,26,125,true);
  }
- text("KANORIA  /  OPTIONALES MAGIE-PROTOKOLL",40,801,8,bold,teal);
+ text("ARANAMI  /  OPTIONALES MAGIE-PROTOKOLL",40,801,8,bold,teal);
  text("Grundregelwerk Z1–Z3 · Spell Atlas: genaue Zauberwirkung.",40,815,7.8,body,ink);
  text("03",540,815,8,bold,teal);
  return page;

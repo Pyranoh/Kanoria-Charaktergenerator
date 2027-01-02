@@ -1,8 +1,8 @@
-/* Four-page Kanoria sheet. The original book art is left untouched; PDF form fields sit inside the printed boxes. */
+/* Four-page Aranami sheet. The original book art is left untouched; PDF form fields sit inside the printed boxes. */
 ((host)=>{
  "use strict";
  const name=x=>host.PDFLib.PDFName.of(x);
- const outputFiles={de:"character-print-DE.pdf",en:"character-print-EN.pdf"};
+ const outputFiles={de:"character-print-DE.pdf?v=aranami",en:"character-print-EN.pdf?v=aranami"};
  const templateBase=new URL(".",document.currentScript.src);
  const readTemplate=async lang=>{
    const response=await fetch(new URL(outputFiles[lang],templateBase),{credentials:"same-origin",cache:"force-cache"});
@@ -83,17 +83,17 @@
    }
    mk.set(name("IF"),ctx.obj({SW:name("A"),S:name("P"),A:[.5,.5],FB:true}));
    widget.dict.set(name("A"),ctx.obj({S:name("JavaScript"),JS:PDFString.of(
-     "try { if (typeof position !== 'undefined' && typeof position.iconOnly !== 'undefined') event.target.buttonPosition = position.iconOnly; } catch (e) {} try { event.target.buttonImportIcon(); } catch (e) { app.alert('Replace the portrait with the Kanoria generator if this PDF app cannot import an image.'); }"
+     "try { if (typeof position !== 'undefined' && typeof position.iconOnly !== 'undefined') event.target.buttonPosition = position.iconOnly; } catch (e) {} try { event.target.buttonImportIcon(); } catch (e) { app.alert('Replace the portrait with the Aranami generator if this PDF app cannot import an image.'); }"
    )}));
  }
  async function make({vals,portraitJpeg,lang="de"}){
    if(!Object.hasOwn(outputFiles,lang))throw Error("Unbekannte Bogensprache.");
    const {PDFDocument,PDFHexString,PDFString,StandardFonts,rgb}=host.PDFLib;
    const pdf=await PDFDocument.load(await readTemplate(lang),{updateMetadata:false}), pages=pdf.getPages(), form=pdf.getForm();
-   if(pages.length!==4||form.getFields().length)throw Error("Falsche Kanoria-Bogenvorlage.");
+   if(pages.length!==4||form.getFields().length)throw Error("Falsche Aranami-Bogenvorlage.");
    pdf.catalog.set(name("KanoriaUnderwaterFormV1"),name(lang));
    pdf.catalog.set(name("Lang"),PDFString.of(lang));
-   pdf.setTitle(lang==="de"?"Tides of Kanoria | Ausfüllbarer Charakterbogen":"Tides of Kanoria | Fillable Character Sheet");
+   pdf.setTitle(lang==="de"?"Tide of Aranami | Ausfüllbarer Charakterbogen":"Tide of Aranami | Fillable Character Sheet");
    const font=await pdf.embedFont(StandardFonts.Helvetica),glyphs=new Set(font.getCharacterSet());
    const ink=rgb(.045,.15,.19), labelIndex=lang==="de"?1:2;
    for(const [i,group] of shape().pages.entries()){
@@ -122,11 +122,11 @@
    const lang=input.catalog.get(name("KanoriaUnderwaterFormV1"))?.asString()?.slice(1);
    if(!Object.hasOwn(outputFiles,lang))return fallback(bytes,jpeg);
    const form=input.getForm(), fields=shape().pages.flat(), vals={};
-   if(input.getPageCount()!==4||form.getFields().length!==fields.length+1||!(form.getFieldMaybe("portraitImage") instanceof PDFButton))throw Error("Nicht der ausfüllbare Kanoria-Originalbogen.");
+   if(input.getPageCount()!==4||form.getFields().length!==fields.length+1||!(form.getFieldMaybe("portraitImage") instanceof PDFButton))throw Error("Nicht der ausfüllbare Aranami-Originalbogen.");
    // Read only plain known field values. Rebuild from clean blank art so user PDFs never carry arbitrary actions/attachments into exports.
    for(const [key] of fields){
      const f=form.getFieldMaybe(key);
-     if(!(f instanceof PDFTextField))throw Error("Diese PDF besitzt nicht das erwartete Kanoria-Formular.");
+     if(!(f instanceof PDFTextField))throw Error("Diese PDF besitzt nicht das erwartete Aranami-Formular.");
      vals[key]=f.getText()??"";
    }
    return make({vals,portraitJpeg:jpeg,lang});

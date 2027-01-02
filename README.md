@@ -1,15 +1,15 @@
-# Tides of Kanoria · Charaktergenerator 1.6.0
+# Tide of Aranami · Charaktergenerator 1.6.0
 
 Eigenständiges Browser-Werkzeug für Spielfiguren der Stufe 1. Öffne `index.html` lokal oder auf GitHub Pages. Keine Installation oder Anmeldung erforderlich.
 
 - Geführte Erstellung und regelkonforme Zufallsfiguren
-- Ausfüllbarer Unterwasserbogen (vier Seiten auf Deutsch/Englisch), Druckansicht und JSON-Export für das native Kanoria-System in Foundry
+- Ausfüllbarer Unterwasserbogen (vier Seiten auf Deutsch/Englisch), Druckansicht und JSON-Export für das native Aranami-System in Foundry
 - Deutsche Oberfläche; exportierte Schlüssel und Regelwerte bleiben unverändert
 - Optionales Porträt (JPG, PNG, WebP) im PDF-Export. Das Bild wird im Browser verarbeitet, nicht übertragen und nicht in die Foundry-JSON geschrieben.
 
 Die Seite enthält weder das Regelbuch noch das Foundry-Testpaket. Für GitHub Pages veröffentliche den Inhalt dieses Ordners von `main`, Verzeichnis `/ (root)`.
 
-Für Foundry: In der Akteursleiste des nativen Kanoria-Systems „Import Kanoria JSON“ auswählen und die Datei öffnen. Der Import erstellt eine neue Figur. Im letzten Schritt kannst du unter „Originalbogen vollständig bearbeiten“ auch optionale Felder ergänzen. Originalbogen und Bibliothek werden lokal aus den Dateien in `assets/` geladen; die Liste der Drittanbieter-Lizenzen steht in `assets/PDF-licenses.txt`. Kopiere für Offline-Nutzung die gesamte Ordnerstruktur. Für PDFs, die du nach dem Download bearbeitest, nutze „Speichern unter“ im PDF-Programm.
+Für Foundry: In der Akteursleiste des nativen Aranami-Systems „Import Aranami JSON“ auswählen und die Datei öffnen. Der Import erstellt eine neue Figur. Im letzten Schritt kannst du unter „Originalbogen vollständig bearbeiten“ auch optionale Felder ergänzen. Originalbogen und Bibliothek werden lokal aus den Dateien in `assets/` geladen; die Liste der Drittanbieter-Lizenzen steht in `assets/PDF-licenses.txt`. Kopiere für Offline-Nutzung die gesamte Ordnerstruktur. Für PDFs, die du nach dem Download bearbeitest, nutze „Speichern unter“ im PDF-Programm.
 
 ## Ausrüstungskatalog und Werftwerkstatt
 
@@ -20,19 +20,19 @@ Für Foundry: In der Akteursleiste des nativen Kanoria-Systems „Import Kanoria
 - Kleidung: Berufs- und Reisekleidung, Festgewänder und mehr. Normale Kleidung hat keinen Rüstungswert.
 - Gegenstände: lokale Werkzeuge, Verbrauchsgüter und unveränderte medizinische Katalogpackungen.
 
-Jede Vorlage zeigt den Preis in KR; Textkarte und Werkstatt-JSON enthalten denselben Preis. Werkstatt-JSON ist kein Foundry-Item-Import. Eigene Entwürfe sind Vorschläge, die die Spielleitung freigibt. Die Seite illustrieren die textlosen Motive aus Kanoria 1.2.1, Seiten 7 und 76.
+Jede Vorlage zeigt den Preis in KR; Textkarte und Werkstatt-JSON enthalten denselben Preis. Werkstatt-JSON ist kein Foundry-Item-Import. Eigene Entwürfe sind Vorschläge, die die Spielleitung freigibt. Die Seite illustrieren die textlosen Motive aus dem Aranami-Regelwerk 1.2.1, Seiten 7 und 76.
 
 ### Porträt nach dem Export ändern
 
 Klicke in Adobe Acrobat Desktop oder in einer kompatiblen PDF-Anwendung auf das Porträtfeld oben auf Seite 1 und wähle eine lokale Bilddatei. Browser-Vorschauen zeigen das vorhandene Porträt, unterstützen die Bildauswahl aber meist nicht. In diesem Fall ersetze das Bild im Generator und exportiere erneut.
 
-**Ohne Acrobat:** Direkt im Generator „Porträt in vorhandener Kanoria-PDF ändern“ öffnen, den gespeicherten Formularbogen und das neue Bild wählen. Das Bild wird proportional mittig zugeschnitten und füllt das quadratische Feld; manuelle Größenkorrekturen entfallen. Die anderen Formularwerte bleiben erhalten. Auch das Entfernen eines vorhandenen Porträts ist möglich. Druckkopien ohne Formularfelder oder fremde PDFs sind nicht kompatibel.
+**Ohne Acrobat:** Direkt im Generator „Porträt in vorhandener Aranami-PDF ändern“ öffnen, den gespeicherten Formularbogen und das neue Bild wählen. Das Bild wird proportional mittig zugeschnitten und füllt das quadratische Feld; manuelle Größenkorrekturen entfallen. Die anderen Formularwerte bleiben erhalten. Auch das Entfernen eines vorhandenen Porträts ist möglich. Druckkopien ohne Formularfelder oder fremde PDFs sind nicht kompatibel.
 
 Der Figurenname wird nur auf Seite 1 gezeigt und im Generator nur einmal bearbeitet. Beim Ändern eines älteren PDF-Bogens bleibt der vorhandene Hauptname erhalten; fehlt er, wird der Name aus dem früheren zweiten Feld übernommen.
 
 ### Optionale Magie
 
-Im Schritt „Magie (optional)“ bleibt Magie standardmäßig aus. Falls eure Runde sie erlaubt, wähle zwei verschiedene Einstiegsformeln aus dem Atlas. Sie sind bekannt und vorbereitet; der Charakter startet mit 3 Mana, Pulse bleiben unverändert. Die Werte stehen auf Blatt 3 des vierseitigen, ausfüllbaren Bogens. Foundry-JSON speichert nur die geprüften Atlas-IDs für die Magieoption, keine vom Browser vorgegebenen Manawerte. Die Porträtreparatur unterstützt weiterhin alte zweiseitige wie auch neue dreiseitige Kanoria-Bögen.
+Im Schritt „Magie (optional)“ bleibt Magie standardmäßig aus. Falls eure Runde sie erlaubt, wähle zwei verschiedene Einstiegsformeln aus dem Atlas. Sie sind bekannt und vorbereitet; der Charakter startet mit 3 Mana, Pulse bleiben unverändert. Die Werte stehen auf Blatt 3 des vierseitigen, ausfüllbaren Bogens. Foundry-JSON speichert nur die geprüften Atlas-IDs für die Magieoption, keine vom Browser vorgegebenen Manawerte. Die Porträtreparatur unterstützt weiterhin alte zweiseitige wie auch neue dreiseitige Aranami-Bögen.
 
 ### Bordberufe und Techniken
 

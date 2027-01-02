@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Erstelle eine Spielfigur für Tides of Kanoria. Geführt oder per Zufall, ohne Anmeldung."><meta name="color-scheme" content="dark"><title>Tides of Kanoria · Charaktergenerator</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Erstelle eine Spielfigur für Tide of Aranami. Geführt oder per Zufall, ohne Anmeldung."><meta name="color-scheme" content="dark"><title>Tide of Aranami · Charaktergenerator</title>
 <style>
 :root{color-scheme:dark;--shell:#142a30;--brass:#f2c177;--ink:#f4e9d8;--edge:#668183;--muted:#c0d0cf}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#29454a,#0a1a20 62%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;min-height:100vh}
@@ -23,12 +23,12 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
 .portrait-card{display:flex;align-items:flex-start;gap:.9rem;margin:1.2rem 0;padding:.85rem;border:1px solid var(--edge);border-radius:.5rem}.portrait-preview{flex:0 0 80px;height:80px;border:1px solid var(--edge);border-radius:.35rem;overflow:hidden;text-align:center;display:grid;place-items:center;color:var(--brass);font-size:2rem}.portrait-preview img{display:block;width:100%;height:100%;object-fit:cover}.portrait-options{flex:1;min-width:0}.portrait-options label{display:block;font-weight:650;margin:0 0 .45rem}.portrait-options input{max-width:100%;width:100%;padding:.4rem;font-size:.9rem}.portrait-options p{font-size:.83rem;color:var(--muted);margin:.55rem 0}.portrait-remove{min-height:44px}.portrait-pdf-info{margin-bottom:0!important}@media(max-width:440px){.portrait-card{display:block}.portrait-preview{width:64px;height:64px;margin-bottom:.7rem}}@media print{#portrait-repair{display:none}.portrait-options{display:none}.portrait-card:has(.portrait-preview span){display:none}}
 .magic-entry,.magic-summary{border:1px solid var(--edge);background:#173137;border-radius:.5rem;padding:.7rem .85rem;margin:.5rem 0}.magic-entry h3{font-size:1.04rem}.magic-entry p:last-child{margin-bottom:0}.magic-meta{color:var(--muted);font-size:.86rem}.magic-summary .magic-entry{background:transparent}@media print{.magic-entry,.magic-summary{color:#102027;background:#fff}.magic-meta{color:#102027}}
 </style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
-<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria<small>Charaktergenerator</small></h1></header><div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html" aria-current="page">Charakter</a><a href="werkstatt.html#waffen">Waffen</a><a href="werkstatt.html#ruestung">Rüstung</a><a href="werkstatt.html#kleidung">Kleidung</a><a href="werkstatt.html#items">Gegenstände</a><a href="zauberwerkstatt.html">Zauberwerkstatt</a></div>
+<body class="kanoria-art"><main><header><p class="eyebrow">Aranami · Werftbuch</p><h1>Tide of Aranami<small>Charaktergenerator</small></h1></header><div class="kanoria-tools-nav" role="navigation" aria-label="Aranami-Werkzeuge"><a href="index.html" aria-current="page">Charakter</a><a href="werkstatt.html#waffen">Waffen</a><a href="werkstatt.html#ruestung">Rüstung</a><a href="werkstatt.html#kleidung">Kleidung</a><a href="werkstatt.html#items">Gegenstände</a><a href="zauberwerkstatt.html">Zauberwerkstatt</a></div>
 <progress id="progress" max="6" value="1" aria-label="Fortschritt bei der Charaktererstellung"></progress><section id="step" aria-labelledby="heading"></section><p id="status" role="status"></p><nav aria-label="Charaktererstellung"></nav>
 <details id="portrait-repair" class="pdf-editor">
- <summary>Porträt in vorhandener Kanoria-PDF ändern</summary>
- <p class="lead">Wähle deinen ausfüllbaren Kanoria-Bogen. Das Bild wird quadratisch zugeschnitten. Die bearbeitbaren Felder bleiben erhalten. Die Originaldatei wird nicht überschrieben; externe PDF-Anmerkungen werden nicht in einen neu erzeugten Bogen übernommen.</p>
- <label for="repair-input-pdf"><span>Ausfüllbare Kanoria-PDF</span><input id="repair-input-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="repair-help"></label>
+ <summary>Porträt in vorhandener Aranami-PDF ändern</summary>
+ <p class="lead">Wähle deinen ausfüllbaren Aranami-Bogen. Das Bild wird quadratisch zugeschnitten. Die bearbeitbaren Felder bleiben erhalten. Die Originaldatei wird nicht überschrieben; externe PDF-Anmerkungen werden nicht in einen neu erzeugten Bogen übernommen.</p>
+ <label for="repair-input-pdf"><span>Ausfüllbare Aranami-PDF</span><input id="repair-input-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="repair-help"></label>
  <label for="repair-input-image"><span>Neues Porträt</span><input id="repair-input-image" type="file" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" aria-describedby="repair-help"></label>
  <p id="repair-help">Nur lokal: PDF bis 12 MB; JPG, PNG oder WebP bis 8 MB. Die Seite schickt deine Dateien nirgendwohin.</p>
  <p id="repair-file-list" class="lead"></p>
@@ -37,19 +37,19 @@ details{margin:.7em 0}dl{margin:.7em 0}dt{font-weight:bold;color:var(--brass)}dd
  <p id="repair-status" role="status"></p>
 </details>
 <noscript>Bitte aktiviere JavaScript, um den Generator zu benutzen.</noscript>
-<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, neuen ausfüllbaren Unterwasserbogen (vier Seiten auf Deutsch oder Englisch) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Kanoria-System. Im nativen Kanoria-System erstellt der Button „Import Kanoria JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe und Techniken · Professions and techniques (DE / EN)</a></p></main>
+<footer>Für Spielfiguren der Stufe 1. Kein Konto nötig. Die Seite überträgt deine Eingaben nicht; du kannst den vorausgefüllten, neuen ausfüllbaren Unterwasserbogen (vier Seiten auf Deutsch oder Englisch) speichern, den Bogen drucken oder Foundry-JSON exportieren. Das JSON passt zum nativen Aranami-System. Im nativen Aranami-System erstellt der Button „Import Aranami JSON“ in der Akteursleiste aus der Datei eine neue Figur.</footer><p><a href="./berufe.html">Berufe und Techniken · Professions and techniques (DE / EN)</a></p></main>
 <script src="./assets/pdf-lib.bundle.js" defer></script>
-<script src="./assets/sailor-record.js" defer></script>
+<script src="./assets/sailor-record.js?v=aranami" defer></script>
 <script src="./assets/underwater-fields.js?v=1" defer></script>
-<script src="./assets/underwater-sheet.js?v=1" defer></script>
-<script src="./assets/portrait-pdf.js?v=1.5.1" defer></script>
+<script src="./assets/underwater-sheet.js?v=aranami" defer></script>
+<script src="./assets/portrait-pdf.js?v=aranami" defer></script>
 <script src="./assets/mana-l1.js?v=1.6.0" defer></script>
 <script src="./assets/career-reference.js?v=1.5.1" defer></script>
 <script src="./assets/professions-playtest.js" defer></script>
 <script src="./assets/career-pdf.js?v=1.5.1" defer></script>
-<script src="./assets/mana-sheet.js" defer></script>
+<script src="./assets/mana-sheet.js?v=aranami" defer></script>
 <script>
-// Tides of Kanoria core book pp. 8–17, 22–26, 34, 41–42, 76–78, 133–134.
+// Tide of Aranami core book pp. 8–17, 22–26, 34, 41–42, 76–78, 133–134.
 const IMPACT = Object.freeze([4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10]);
 const ROLES = Object.freeze(["Striker","Lookout","Warden","Surgeon","Corsair","Pilot"]);
 const ORIGINS = Object.freeze(["Human","Ribbonfin","Tidekin","Giant","Cloudwing","Serpent Isles","Cyborg","Spanhand","Causeway Strider"]);
@@ -489,7 +489,7 @@ function portraitEditor(){
  <input id="portrait-image" type="file" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" aria-describedby="portrait-help">
  <p id="portrait-help">JPG, PNG oder WebP · bis 8 MB, 20 Megapixel und 4096 Pixel je Seite. Das Bild wird automatisch quadratisch zugeschnitten. Es bleibt auf deinem Gerät und erscheint im PDF, nicht im Foundry-JSON.</p>
  ${portrait?'<button type="button" class="portrait-remove" data-remove-portrait>Porträt entfernen</button>':''}
- <p class="portrait-pdf-info">Nachträglich im PDF: Klicke in Adobe Acrobat Desktop oder einer kompatiblen PDF-App auf das Porträtfeld. Browser-Vorschauen können die Bildauswahl meist nicht öffnen. Nutze dann unten „Porträt in vorhandener Kanoria-PDF ändern“.</p>
+ <p class="portrait-pdf-info">Nachträglich im PDF: Klicke in Adobe Acrobat Desktop oder einer kompatiblen PDF-App auf das Porträtfeld. Browser-Vorschauen können die Bildauswahl meist nicht öffnen. Nutze dann unten „Porträt in vorhandener Aranami-PDF ändern“.</p>
  </div></section>`;
 }
 function refreshPortrait(){
@@ -566,7 +566,7 @@ function downloadLocal(payload,mime,name){
  const link=document.createElement("a");link.href=url;link.download=name;link.click();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function fileBase(name){return name.replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"kanoria-figur";}
+function fileBase(name){return name.replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"aranami-figur";}
 async function act(action){
  read();status.textContent="";
  if(action==="random"){
@@ -588,7 +588,7 @@ async function act(action){
   try{
    const lang=action==="pdf-de"?"de":"en";
    const snapshot={vals:{...buildSheetValues(state,lang),...pdfDraft},portraitJpeg:portrait?.jpeg,lang};
-   const filename=fileBase(state.name)+"-Kanoria-"+lang.toUpperCase()+".pdf";
+   const filename=fileBase(state.name)+"-Aranami-"+lang.toUpperCase()+".pdf";
    const result=await makeSheetPdf(snapshot);
    if(isCurrent())downloadLocal(result,"application/pdf",filename);
    if(isCurrent())status.textContent="Das ausfüllbare PDF wurde zum Download bereitgestellt.";
@@ -656,7 +656,7 @@ async function repairPortrait(withImage){
   repairStatus.textContent="Die aktualisierte PDF ist zum Download bereit. Der bisherige Bogen wurde nicht überschrieben.";
  }catch(e){
   const msg=e.message||"";
-  repairStatus.textContent=/^(Bitte|Das Bild|Die PDF|Diese PDF|Dieses Bild|Nicht der|Unbekanntes|Die Bildvorschau)/.test(msg)?msg:"Diese PDF konnte nicht bearbeitet werden. Nutze einen ausfüllbaren, nicht verschlüsselten Kanoria-Originalbogen.";
+  repairStatus.textContent=/^(Bitte|Das Bild|Die PDF|Diese PDF|Dieses Bild|Nicht der|Unbekanntes|Die Bildvorschau)/.test(msg)?msg:"Diese PDF konnte nicht bearbeitet werden. Nutze einen ausfüllbaren, nicht verschlüsselten Aranami-Originalbogen.";
  }finally{repairBusy=false;refreshRepair();}
 }
 repairPdf.addEventListener("change",refreshRepair);

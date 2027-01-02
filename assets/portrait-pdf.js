@@ -146,7 +146,7 @@ globalThis.addKanoriaPortrait = async function(pdf, jpeg){
   mk.set(name("IF"),ctx.obj({SW:name("A"),S:name("P"),A:[.5,.5],FB:true}));
   // A local file dialog only on user activation, never on document open.
   // Some PDF desktop apps expose buttonImportIcon but not the position enum.
-  const js=PDFString.of("try { if (typeof position !== 'undefined' && typeof position.iconOnly !== 'undefined') event.target.buttonPosition = position.iconOnly; } catch (e) {} try { event.target.buttonImportIcon(); } catch (e) { app.alert('This PDF app cannot import a portrait. Use Adobe Acrobat Desktop or replace the portrait in the Kanoria generator.'); }");
+  const js=PDFString.of("try { if (typeof position !== 'undefined' && typeof position.iconOnly !== 'undefined') event.target.buttonPosition = position.iconOnly; } catch (e) {} try { event.target.buttonImportIcon(); } catch (e) { app.alert('This PDF app cannot import a portrait. Use Adobe Acrobat Desktop or replace the portrait in the Aranami generator.'); }");
   widget.dict.set(name("A"),ctx.obj({S:name("JavaScript"),JS:js}));
   return field;
 };
@@ -154,14 +154,14 @@ globalThis.addKanoriaPortrait = async function(pdf, jpeg){
 globalThis.replaceKanoriaPortrait = async function(bytes, jpeg){
   const {PDFDocument,PDFName,PDFTextField,PDFCheckBox,PDFButton,PDFDict}=globalThis.PDFLib;
   if(bytes.length<5||bytes.length>12*1024*1024||String.fromCharCode(...bytes.subarray(0,5))!=="%PDF-")
-    throw new Error("Bitte wähle eine Kanoria-PDF-Datei bis 12 MB.");
+    throw new Error("Bitte wähle eine Aranami-PDF-Datei bis 12 MB.");
   const name=PDFName.of, portrait="portraitImage";
   const supplied=await PDFDocument.load(bytes,{updateMetadata:false});
   const template=await PDFDocument.load(Uint8Array.from(atob(KANORIA_RECORD_B64),c=>c.charCodeAt(0)),{updateMetadata:false});
   const valid=(f)=>f instanceof PDFTextField?"text":f instanceof PDFCheckBox?"check":f instanceof PDFButton?"button":"unknown";
   const fields=(p)=>new Map(p.getForm().getFields().map(f=>[f.getName(),f]));
   const securityError=()=>new Error("Diese PDF verwendet zusätzliche Aktionen oder Anhänge und wird nicht bearbeitet.");
-  const incompatible=()=>new Error("Nicht der ausfüllbare Kanoria-Originalbogen (mit oder ohne Zauberprotokoll). Druckkopien und fremde PDFs sind nicht kompatibel.");
+  const incompatible=()=>new Error("Nicht der ausfüllbare Aranami-Originalbogen (mit oder ohne Zauberprotokoll). Druckkopien und fremde PDFs sind nicht kompatibel.");
   const pages=supplied.getPages();
   if(pages.length===3&&pages[2].node.get(name("KanoriaManaSheetV1"))?.toString()==="true"&&globalThis.addKanoriaManaPage){
     await globalThis.addKanoriaManaPage(template,null);

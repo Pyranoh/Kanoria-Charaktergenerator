@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Tides of Kanoria · Werftwerkstatt</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Tide of Aranami · Werftwerkstatt</title>
 <style>
 /* Katalog und Werkstatt teilen das gleiche maritime Layout. */
 .gear-mode{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem}
@@ -38,8 +38,8 @@ dt{color:var(--brass);font-weight:700}dd{margin:0}.limits{font-size:.89rem}.limi
 @media(max-width:680px){.workspace{grid-template-columns:1fr}}
 @media print{body,main,.card{background:white;color:black;box-shadow:none}main{border:0;width:100%;margin:0}h1,h2,h3,dt,.eyebrow,.lead,footer,.muted,.card h2,.note{color:black}nav,#setup,.actions,#status,footer{display:none}.workspace{display:block}.card{margin-top:1rem}}
 </style><link rel="stylesheet" href="assets/edition.css"><link rel="stylesheet" href="assets/kanoria-art.css"></head>
-<body class="kanoria-art"><main><header><p class="eyebrow">Ocean Sovereigns · Werftbuch</p><h1>Tides of Kanoria <small>Ausrüstungskatalog &amp; Werkstatt</small></h1><p class="lead">Finde fertige Ausrüstung mit ihren Spielwerten oder entwirf eine eigene Bauvorlage.</p></header>
-<div class="kanoria-tools-nav" role="navigation" aria-label="Kanoria-Werkzeuge"><a href="index.html">Charakter</a><a href="werkstatt.html" aria-current="page">Ausrüstung</a><a href="zauberwerkstatt.html">Zauberwerkstatt</a></div>
+<body class="kanoria-art"><main><header><p class="eyebrow">Aranami · Werftbuch</p><h1>Tide of Aranami <small>Ausrüstungskatalog &amp; Werkstatt</small></h1><p class="lead">Finde fertige Ausrüstung mit ihren Spielwerten oder entwirf eine eigene Bauvorlage.</p></header>
+<div class="kanoria-tools-nav" role="navigation" aria-label="Aranami-Werkzeuge"><a href="index.html">Charakter</a><a href="werkstatt.html" aria-current="page">Ausrüstung</a><a href="zauberwerkstatt.html">Zauberwerkstatt</a></div>
 <div class="gear-mode" aria-label="Ansicht"><button type="button" data-mode="catalog" aria-pressed="true" aria-controls="catalog">Fertige Ausrüstung</button><button type="button" data-mode="build" aria-pressed="false" aria-controls="builder">Selbst bauen</button></div>
 <nav class="gear-tabs" aria-label="Ausrüstungskategorie">
 <button type="button" data-category="weapon" aria-pressed="true">Waffen</button><button type="button" data-category="armour" aria-pressed="false">Rüstung &amp; Schilde</button><button type="button" data-category="clothing" aria-pressed="false">Kleidung</button><button type="button" data-category="item" aria-pressed="false">Gegenstände</button></nav>
@@ -69,7 +69,7 @@ dt{color:var(--brass);font-weight:700}dd{margin:0}.limits{font-size:.89rem}.limi
 </section>
 <noscript>Bitte aktiviere JavaScript, um die Werkstatt zu benutzen.</noscript>
 <footer><strong>Optionale Bauvorlagen:</strong> Nicht jede denkbare Kombination ist automatisch freigegeben. Neue Entwürfe müssen vor Einkauf oder Herstellung von der Spielleitung genehmigt werden. Grundregeln für Schaden, Schutz und Werkstatt bleiben unverändert. Eingaben bleiben in deinem Browser. Das JSON ist eine Werkstattkarte, kein Foundry-Import.</footer></main>
-<script src="assets/gear-catalog.js"></script>
+<script src="assets/gear-catalog.js?v=aranami"></script>
 <script>
 "use strict";
 const W = {
@@ -207,7 +207,7 @@ function download(json){
   if(!valid)return;
   const contents=json?JSON.stringify(card,null,2):plain(card);
   const url=URL.createObjectURL(new Blob([contents],{type:json?"application/json":"text/plain;charset=utf-8"}));
-  const link=document.createElement("a");link.href=url;link.download="kanoria-werkstatt-"+(card.name.toLowerCase().replace(/[^a-z0-9äöüß]+/gi,"-").replace(/^-|-$/g,"")||"karte")+(json?".json":".txt");link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  const link=document.createElement("a");link.href=url;link.download="aranami-werkstatt-"+(card.name.toLowerCase().replace(/[^a-z0-9äöüß]+/gi,"-").replace(/^-|-$/g,"")||"karte")+(json?".json":".txt");link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
   $("status").textContent="Download gestartet.";
 }
 const hashes={weapon:"waffen",armour:"ruestung",clothing:"kleidung",item:"items"};
